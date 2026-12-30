@@ -1,0 +1,895 @@
+/* A model's page (design.md, "A model"; the Model, ModelPictures,
+   ModelFiles and ModelMetadata boards): the bar's buttons, the page that
+   scrolls under the tab row, the Overview's reading column, the pictures,
+   the Details pane, and the Versions, Files and Metadata lists. */
+
+@layer places {
+  /* The bar: the star and More beside the name, its page and its folder at
+     the right; a favourite's star is filled in --working. Under 1100 the bar
+     gains Details, which opens the pane as a sheet. */
+  /* Back leads the bar, its arrow 16 in, where a breadcrumb's icon is. */
+  .model-bar > .model-back {
+    margin-left: -6px;
+  }
+
+  .model-bar .model-more {
+    margin-left: -8px;
+  }
+
+  .model-bar .icon-button.is-favourite, .model-bar .icon-button.is-favourite:hover {
+    color: var(--working);
+  }
+
+  .model-bar .icon-button.is-favourite:not(:hover) {
+    background: none;
+  }
+
+  .model-bar > .icon-button:last-child {
+    margin-left: -4px;
+  }
+
+  .frame:not(.is-sheet-pane) .model-details-pill {
+    display: none;
+  }
+
+  .model-page {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* While it is read, and the words of a state of the whole page. */
+  .model-reading-line {
+    margin: 0;
+    padding: 32px var(--gutter-page);
+    color: var(--muted);
+  }
+
+  /* Overview: a reading column at most 880 wide, centred in what the
+     Details leave, 32 down and 40 in. */
+  .model-overview {
+    display: flex;
+    justify-content: center;
+    padding: 32px var(--gutter-page) 24px;
+  }
+
+  .model-reading {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 880px;
+    min-width: 0;
+  }
+
+  /* The first picture large, as wide as three of the strip's below, lined up
+     with them, and what the model is and is used with 28 beside it. */
+  .model-top {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: 8px;
+    align-items: start;
+  }
+
+  /* Its colours light the page round it: the picture again under it, blurred
+     and dimmed. The blur is spent within the 32 over it and the 28 beside
+     it, so no edge of the page cuts it and no words are lit. */
+  .model-top {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .model-light {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    z-index: -1;
+    /* The picture's own box, three of eight, and 4 round it. */
+    width: calc(37.5% - 5px + 8px);
+    aspect-ratio: 3 / 4;
+    pointer-events: none;
+  }
+
+  .model-light > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(12px) brightness(.6) saturate(1.6);
+    opacity: .9;
+  }
+
+  .model-top > .model-tile {
+    grid-column: span 3;
+    border-radius: var(--radius-box);
+  }
+
+  .model-top-words {
+    grid-column: span 5;
+    min-width: 0;
+    padding-left: 20px;
+  }
+
+  .model-head {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .model-name {
+    margin: 0;
+    font: var(--type-title);
+    letter-spacing: -0.3px;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .model-line {
+    margin: 4px 0 0;
+    font: var(--type-reading);
+    letter-spacing: -0.165px;
+    color: var(--text-2);
+  }
+
+  /* The facts: one box of them, as many to a line as fit at 104, each its
+     label in --muted over its value; one that goes somewhere answers the
+     pointer. */
+  .model-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 2px;
+    margin-top: 20px;
+    padding: 6px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-box);
+    background: var(--box);
+  }
+
+  .model-fact {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    min-width: 0;
+    padding: 7px 9px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-2);
+    text-align: left;
+  }
+
+  .model-fact-label {
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .model-fact-value {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: var(--weight-medium);
+    overflow-wrap: anywhere;
+  }
+
+  .model-fact-value > .icon {
+    flex: none;
+    color: var(--muted);
+  }
+
+  button.model-fact:hover {
+    background: var(--ghost-hover);
+  }
+
+  button.model-fact:hover .icon, .model-collection:hover > .icon:not(.icon-starOn) {
+    color: var(--accent-text);
+  }
+
+  button.model-fact:active {
+    background: var(--ghost-press);
+  }
+
+  /* The collections it is in: 24 tags that show each, its icon in --muted
+     (Favourites' star in --working), its name in --text-3. */
+  .model-collections {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .model-collection {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--pill-small-h);
+    padding: 0 10px 0 8px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-full);
+    box-shadow: var(--ring-tag);
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--text-3);
+    text-decoration: none;
+  }
+
+  .model-collection:hover {
+    background: var(--ghost-hover);
+    color: var(--text);
+  }
+
+  .model-collection:active {
+    background: var(--ghost-press);
+  }
+
+  .model-collection > .icon {
+    color: var(--muted);
+  }
+
+  .model-collection > .icon-starOn {
+    color: var(--working);
+  }
+
+  /* Pictures: eight to a line, at 3:4, 8 apart; on the Overview the eighth, when there are more, darkened with "+3". */
+  .model-strip, .model-grid {
+    display: grid;
+    gap: 8px;
+  }
+
+  .model-strip, .model-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .model-strip {
+    margin-top: 8px;
+  }
+
+  .notice + .model-strip {
+    margin-top: 24px;
+  }
+
+  .model-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    aspect-ratio: 3 / 4;
+    min-width: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--track-soft);
+    color: var(--muted);
+    overflow: hidden;
+  }
+
+  .model-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 0.5px var(--line);
+    pointer-events: none;
+  }
+
+  .model-tile > img, .model-tile > video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The one last looked at large: a 2 --text ring. */
+  .model-tile.is-last {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  .model-tile:focus-visible {
+    outline-color: var(--accent);
+  }
+
+  /* Under the pointer, an --edge-soft ring 2 out, as a Library tile's
+     (and the picture rises a little in its frame: motion.css). */
+  .model-tile:hover:not(.is-last, :focus-visible) {
+    outline: 2px solid var(--edge-soft);
+    outline-offset: 2px;
+  }
+
+  /* Covered: --pill-on with Show in --text-3, as --muted on --pill-on is
+     under 4.5:1. */
+  .model-tile.is-covered {
+    background: var(--pill-on);
+    color: var(--text-3);
+  }
+
+  .model-tile-more {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--scrim-strong);
+    font: var(--type-reading);
+    font-weight: var(--weight-medium);
+    color: var(--text);
+  }
+
+  .model-overview .notice {
+    margin-top: 24px;
+  }
+
+  .model-section {
+    margin-top: 28px;
+  }
+
+  .model-section-head {
+    margin: 0;
+    font: var(--type-heading);
+    letter-spacing: -0.2px;
+    color: var(--text);
+  }
+
+  /* A section's head with its buttons at the right (Trigger words' Copy
+     as a prompt tag and Copy all), small pills on the head's line. */
+  .model-section-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .model-section-top > .model-section-head {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .model-section-buttons {
+    display: flex;
+    flex: none;
+    gap: 8px;
+  }
+
+  /* Trigger words: each a tag that copies it, 8 apart. */
+  .model-triggers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  /* A tag that copies its words (trigger words, training tags): 24 tall,
+     8 in, a tag's ring, its words in --text-3 and a count after them in
+     --muted; under the pointer --ghost-hover under --text. Its words and
+     "Copied" share one cell, the one not shown hidden, so it keeps its width
+     as it answers. A long one wraps. */
+  .model-copy-tag {
+    display: inline-grid;
+    align-items: center;
+    max-width: 100%;
+    min-height: var(--pill-small-h);
+    padding: 3px 7px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-full);
+    box-shadow: var(--ring-tag);
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--text-3);
+    overflow-wrap: anywhere;
+  }
+
+  .model-copy-tag > * {
+    grid-area: 1 / 1;
+  }
+
+  .model-copy-tag:hover {
+    background: var(--ghost-hover);
+    color: var(--text);
+  }
+
+  .model-copy-tag:active {
+    background: var(--ghost-press);
+  }
+
+  .model-copy-tag-count {
+    margin-left: 6px;
+    color: var(--muted);
+  }
+
+  .model-copy-tag-copied {
+    justify-self: center;
+    visibility: hidden;
+  }
+
+  .model-copy-tag.is-copied > .model-copy-tag-words {
+    visibility: hidden;
+  }
+
+  .model-copy-tag.is-copied > .model-copy-tag-copied {
+    visibility: visible;
+  }
+
+  /* As wide as the column, as the strip and the notice over it are. */
+  .model-reading-text {
+    margin: 8px 0 0;
+    font: var(--type-reading);
+    letter-spacing: -0.165px;
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  .model-link {
+    border-radius: var(--radius-xs);
+    color: var(--accent-text);
+  }
+
+  .model-note-words {
+    border-radius: var(--radius-xs);
+    cursor: text;
+  }
+
+  .model-note-add {
+    margin: 4px 0 0 -10px;
+  }
+
+  .model-note-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .model-note-field {
+    min-height: 96px;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--field);
+    font: var(--type-reading);
+    letter-spacing: -0.165px;
+    color: var(--text-2);
+    resize: vertical;
+  }
+
+  .model-note-field:focus {
+    outline-offset: 0;
+  }
+
+  .model-note-field[aria-invalid="true"] {
+    box-shadow: inset 0 0 0 1px var(--danger);
+  }
+
+  /* Details: the right pane, 300, 12 in, no taller than its rows; its rows of a
+     68 label in --muted and its value in --text-3, then Versions 20 under
+     them. */
+  .model-pane {
+    flex: 0 0 300px;
+    gap: 0;
+    padding: 12px;
+  }
+
+  /* A few facts: the card is as tall as they are. */
+  .frame:not(.is-sheet-pane) .model-pane {
+    align-self: flex-start;
+    max-height: calc(100% - 9px);
+  }
+
+  .frame:not(.is-sheet-pane) .model-pane > .pane-head {
+    display: none;
+  }
+
+  .model-pane .pane-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .model-details-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Versions' head, as a group's: a 28 label in --muted. */
+  .model-details-head {
+    display: flex;
+    align-items: center;
+    height: var(--pill-h);
+    margin: 0;
+    padding: 0 8px;
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .model-props {
+    margin: 0;
+  }
+
+  .model-prop {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-height: var(--pill-h);
+    padding: 6px 8px;
+  }
+
+  .model-prop > dt {
+    flex: 0 0 68px;
+    color: var(--muted);
+  }
+
+  .model-prop > dd {
+    min-width: 0;
+    margin: 0;
+    color: var(--text-3);
+    overflow-wrap: anywhere;
+  }
+
+  /* From's tag ("Linked manually") after its words, kept inside the row's
+     28 so a tag changes no row's height. */
+  .model-prop > dd:has(> .tag) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .model-prop > dd > .tag {
+    margin-block: -3px;
+  }
+
+  .model-version {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: var(--pill-h);
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-3);
+    text-align: left;
+  }
+
+  button.model-version:hover {
+    background: var(--hover);
+  }
+
+  .model-version-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .model-version-note {
+    flex: none;
+    color: var(--muted);
+  }
+
+  /* A version's 8 ring: --new for one newer than any here, filled --text-3
+     for one in the library, --faint for an older one. */
+  .model-ring {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid var(--faint);
+    border-radius: var(--radius-full);
+  }
+
+  .model-ring.is-new {
+    border-color: var(--new);
+  }
+
+  .model-ring.is-library {
+    border-color: var(--text-3);
+    background: var(--text-3);
+  }
+
+  .model-version:has(.model-ring.is-older) .model-version-name {
+    color: var(--muted);
+  }
+
+  /* Pictures: each group under its head, as the other tabs' lists, with
+     its count; its tiles 12 down and 16 in. */
+  .model-pictures {
+    padding-bottom: 24px;
+  }
+
+  .model-pics .model-grid {
+    padding: 12px 16px;
+  }
+
+  .model-pics-off {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    color: var(--text-3);
+  }
+
+  /* The lists: Versions, Files and Metadata, grouped rows. */
+  .model-tab:is(.model-versions, .model-files, .model-metadata) {
+    padding-bottom: 24px;
+  }
+
+  .model-row > .icon {
+    flex: none;
+    color: var(--muted);
+  }
+
+  .model-row .row-name.is-mono {
+    font: var(--type-mono);
+    letter-spacing: normal;
+    font-weight: 400;
+  }
+
+  .model-row .row-line {
+    flex: 1 1 0;
+  }
+
+  /* A file's name cut in the middle: its start takes the ellipsis, its end
+     stays whole. */
+  .model-row .row-name.model-file-name {
+    display: flex;
+    white-space: pre;
+  }
+
+  .model-file-start {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .model-file-end {
+    flex: none;
+  }
+
+  /* Always shown, and 2 in from where a row's buttons sit elsewhere, so
+     the 24 Show in folder lines up on the 28 copy buttons under it. */
+  .model-row .row-buttons.model-row-buttons {
+    margin-right: 2px;
+    visibility: visible;
+  }
+
+  .model-row-lead {
+    display: flex;
+    flex: none;
+    width: 28px;
+    justify-content: center;
+  }
+
+  .model-row-button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid transparent;
+    text-align: left;
+  }
+
+  .model-row-button:focus-visible {
+    border-radius: var(--radius-sm);
+    outline-offset: -2px;
+  }
+
+  .model-row-button > .row:hover {
+    background: var(--hover);
+  }
+
+  .model-none {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 16px;
+    color: var(--muted);
+  }
+
+  .model-none > p {
+    margin: 0;
+  }
+
+  /* A title over its line ("No pictures yet"): only the line is --muted. */
+  .model-none > p:has(+ .model-none-line) {
+    color: var(--text-2);
+  }
+
+  .model-none-line {
+    max-width: 72ch;
+  }
+
+  /* The rename field, drawn where the file's name is: a 28 field in mono on
+     --field, the stem in it and the extension after it in --muted; the
+     reason it can't be used under it. */
+  .model-rename {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .model-rename-input.field-input {
+    width: 320px;
+    max-width: 100%;
+    height: var(--pill-h);
+  }
+
+  .model-rename-ext {
+    font: var(--type-mono);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .model-rename-reason {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 1;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--raised);
+    box-shadow: var(--shadow-tip);
+    font: var(--type-label);
+    letter-spacing: normal;
+    white-space: normal;
+    color: var(--danger);
+  }
+
+  .model-file-row .row-name:has(.model-rename) {
+    overflow: visible;
+  }
+
+  .model-hash {
+    gap: 12px;
+  }
+
+  .model-hash-label {
+    flex: 0 0 96px;
+    color: var(--muted);
+  }
+
+  .model-hash-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    font: var(--type-mono);
+    letter-spacing: normal;
+    color: var(--text-3);
+  }
+
+  /* Metadata: the header summed up in facts, why its kind was read so
+     under them, Copy all at the right; then keys in mono, a 290 column for
+     the key. */
+  .model-meta-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+
+  .model-meta-words {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .model-meta-words > p {
+    margin: 0;
+  }
+
+  /* The summary's facts, 12 apart, each a label in --muted and its value,
+     6 apart, as the Overview's facts. */
+  .model-meta-sum {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 12px;
+    margin-bottom: 4px;
+    color: var(--text-2);
+  }
+
+  .model-meta-fact {
+    display: inline-flex;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .model-meta-why {
+    color: var(--muted);
+  }
+
+  /* The filter over the keys: a 32 field, 320 wide, under the head. */
+  .model-meta-filter {
+    padding: 0 16px 12px;
+  }
+
+  .model-meta-find.field-input {
+    width: 320px;
+    border-color: var(--line);
+    max-width: 100%;
+  }
+
+  /* Training tags: tags that copy, 8 apart, 12 down and 16 in. */
+  .model-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+
+  .model-key {
+    display: flex;
+    align-items: baseline;
+    gap: 0;
+    min-height: 32px;
+    padding: 8px 16px;
+    font: var(--type-mono);
+    letter-spacing: normal;
+  }
+
+  .model-key-name {
+    flex: 0 0 290px;
+    min-width: 0;
+    padding-right: 12px;
+    overflow-wrap: anywhere;
+    color: var(--muted);
+  }
+
+  .model-key-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--text-3);
+  }
+
+  .model-more-keys {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--pill-h);
+    /* Its words on the keys' 16, past its 1 border. */
+    margin: 8px 8px 0 7px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+  }
+
+  .model-more-keys:hover {
+    background: var(--ghost-hover);
+    color: var(--text-2);
+  }
+
+  .model-more-keys[aria-expanded="true"] > .icon {
+    transform: rotate(180deg);
+  }
+
+  /* Add to collection: the collections as boxes, then a field that makes
+     one. */
+  .model-collect-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 320px;
+  }
+
+  .model-collect-row {
+    min-height: var(--field-h);
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    color: var(--text-3);
+  }
+
+  .model-collect-row:hover {
+    background: var(--ghost-hover);
+  }
+
+  .model-collect-new {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 2px 3px 3px;
+  }
+}

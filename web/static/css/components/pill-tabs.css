@@ -1,0 +1,107 @@
+/* Pill tabs and toggle chips (design.md, "The frame", Pill tabs; Display
+   options). Tabs are 28 pills, 2 apart, words with no fill, their count after
+   them at 400 in --muted; the chosen one is --text on --pill-on, its count
+   --count-on.
+   More than fit scroll sideways, with no bar, under a fade on the side that
+   has more, and a pill after them says how many are out of view. A toggle
+   chip is a 24 pill, on in --text on --pill-on, off in --muted on no fill. */
+
+@layer components {
+  .pill-tabs-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .pill-tabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    /* Room for the focus ring, which the scroller would clip, taken back
+       outside so the pills sit where they would. */
+    margin: -4px;
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  /* The fade, 24 wide, on the side where tabs go on out of view. */
+  .pill-tabs.is-cut-start {
+    mask-image: linear-gradient(to right, transparent 4px, black 28px);
+  }
+
+  .pill-tabs.is-cut-end {
+    mask-image: linear-gradient(to left, transparent 4px, black 28px);
+  }
+
+  .pill-tabs.is-cut-start.is-cut-end {
+    mask-image: linear-gradient(to right, transparent 4px, black 28px, black calc(100% - 28px), transparent calc(100% - 4px));
+  }
+
+  /* "3 more": a pill, its chevron after the words, which lists the tabs out
+     of view. */
+  .pill-more > .icon {
+    color: var(--muted);
+  }
+
+  .pill-tab, .pill-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    height: var(--pill-h);
+    padding: 0 9px;
+    border-radius: var(--radius-full);
+    font: var(--type-label);
+    font-weight: var(--weight-medium);
+    letter-spacing: normal;
+    white-space: nowrap;
+    color: var(--pill-text);
+  }
+
+  .pill-tab:hover, .pill-more:hover, .pill-more[aria-expanded="true"] {
+    background: var(--ghost-hover);
+    color: var(--text);
+  }
+
+  .pill-tab:active, .pill-tab[aria-selected="true"] {
+    background: var(--pill-on);
+    box-shadow: var(--ring-pill-on);
+    color: var(--text);
+  }
+
+  .pill-count {
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .pill-tab[aria-selected="true"] > .pill-count {
+    color: var(--count-on);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    height: var(--pill-small-h);
+    padding: 0 7px;
+    border-radius: var(--radius-full);
+    box-shadow: var(--ring-tag);
+    font: var(--type-label);
+    letter-spacing: normal;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+
+  .chip:hover {
+    color: var(--text);
+  }
+
+  .chip[aria-pressed="true"] {
+    background: var(--pill-on);
+    box-shadow: var(--ring-pill-on);
+    color: var(--text);
+  }
+}

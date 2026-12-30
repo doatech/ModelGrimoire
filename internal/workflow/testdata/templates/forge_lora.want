@@ -1,0 +1,3 @@
+juggernautXL_v9 | checkpoint | here | checkpoints/juggernautXL_v9.safetensors
+add-detail-xl | lora | here | loras/SDXL/add-detail-xl.safetensors
+pixel-art-xl | lora | missing | -

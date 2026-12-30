@@ -1,0 +1,230 @@
+/* Buttons (design.md, "Components" and "States"; the States board): pills,
+   28 tall (24 small), 10 in. Main is the one light button a screen; pill
+   the plain one; ghost has no fill; danger has red words, only where files
+   are deleted; chosen is Cancel and Try again. Hover and press change the
+   button's own fill, eased, and a press gives a little (motion.css); nothing
+   changes size. Can't act now is
+   aria-disabled, so it keeps its place in Tab order and its tooltip says
+   why: words in --faint and the fill of a pill at rest, never opacity.
+   Icon buttons are 28 square, their 16 icon in --muted. Under the pointer
+   an icon takes --accent-text: an icon button's, and a pill's, ghost's or
+   chosen button's beside its words. */
+
+@layer components {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: none;
+    height: var(--pill-h);
+    padding: 0 9px;
+    border-radius: var(--radius-full);
+    font: var(--type-label);
+    font-weight: var(--weight-medium);
+    letter-spacing: normal;
+    white-space: nowrap;
+    color: var(--pill-text);
+  }
+
+  .button-small {
+    height: var(--pill-small-h);
+  }
+
+  .button-main {
+    background: var(--main);
+    color: var(--on-main);
+  }
+
+  .button-main:hover {
+    background: var(--main-hover);
+  }
+
+  .button-main:active {
+    background: var(--main-press);
+  }
+
+  .button-pill, .button-danger {
+    background: var(--pill);
+    box-shadow: var(--ring-pill);
+    color: var(--text-3);
+  }
+
+  .button-pill:hover {
+    background: var(--pill-hover);
+    color: var(--text);
+  }
+
+  .button-pill:active {
+    background: var(--pill-on);
+    box-shadow: var(--ring-pill-on);
+    color: var(--text);
+  }
+
+  .button-ghost:hover {
+    background: var(--ghost-hover);
+    color: var(--text);
+  }
+
+  .button-ghost:active {
+    background: var(--ghost-press);
+    color: var(--text);
+  }
+
+  .button-danger {
+    box-shadow: 0 0 0 0.5px var(--danger-edge);
+    color: var(--danger);
+  }
+
+  .button-danger:hover {
+    background: var(--danger-wash);
+  }
+
+  .button-danger:active {
+    background: var(--danger-press);
+  }
+
+  .button-chosen {
+    background: var(--pill-on);
+    box-shadow: var(--ring-pill-on);
+    color: var(--text);
+  }
+
+  .button-chosen:hover {
+    background: var(--pill-hover);
+  }
+
+  .button-chosen:active {
+    background: var(--pill);
+  }
+
+  .button:not(.button-main, .button-danger, [aria-disabled="true"], [aria-busy="true"]):hover > .icon {
+    color: var(--accent-text);
+  }
+
+  /* Can't act now: the same box, its words faint. A main or danger button
+     takes a pill's fill, so it doesn't look ready. */
+  .button[aria-disabled="true"] {
+    color: var(--faint);
+  }
+
+  .button-main[aria-disabled="true"], .button-pill[aria-disabled="true"], .button-danger[aria-disabled="true"],
+  .button-chosen[aria-disabled="true"] {
+    background: var(--pill);
+    box-shadow: 0 0 0 0.5px var(--line);
+  }
+
+  .button-ghost[aria-disabled="true"] {
+    background: none;
+  }
+
+  .button > .icon {
+    flex: none;
+  }
+
+  /* A button that says one of two things (Copy all, then Copied) draws
+     both in one cell, and both their icons in one, the one not said hidden:
+     it keeps its size as it changes. */
+  .button-swap {
+    display: inline-grid;
+    grid-auto-flow: column;
+  }
+
+  .button-swap > .icon, .button-swap-words > * {
+    grid-area: 1 / 1;
+  }
+
+  .button-swap-words {
+    display: inline-grid;
+  }
+
+  .button-swap:not(.is-swapped) [data-swap="other"], .button-swap.is-swapped [data-swap="words"] {
+    visibility: hidden;
+  }
+
+  /* Busy: the same words and width. The working circle, a ring in
+     --working with its third filled, takes the icon's place: drawn over it,
+     the icon hidden, so nothing moves (its turn is motion.css's). A button
+     with no icon keeps its words, which breathe (motion.css). */
+  .button[aria-busy="true"], .icon-button[aria-busy="true"] {
+    position: relative;
+    cursor: progress;
+  }
+
+  :is(.button, .icon-button)[aria-busy="true"] > .icon {
+    opacity: 0;
+  }
+
+  :is(.button, .icon-button)[aria-busy="true"]:has(> .icon)::before {
+    content: "";
+    position: absolute;
+    top: calc(50% - 7px);
+    left: 9px;
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    padding: 1.5px;
+    border: 1.5px solid;
+    border-radius: 50%;
+    background: conic-gradient(currentColor 0 120deg, transparent 0) content-box;
+    color: var(--working);
+  }
+
+  .icon-button[aria-busy="true"]::before {
+    left: calc(50% - 7px);
+  }
+
+  /* Busy and can't be pressed again meanwhile: it reads as working, not as
+     unavailable, its words --text-3 over a pill's fill. */
+  .button[aria-busy="true"][aria-disabled="true"] {
+    color: var(--text-3);
+  }
+
+  /* On the light main button the circle takes its words' dark. */
+  .button-main[aria-busy="true"]::before {
+    color: var(--on-main);
+  }
+
+  .icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: var(--pill-h);
+    height: var(--pill-h);
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+  }
+
+  .icon-button-small {
+    width: var(--pill-small-h);
+    height: var(--pill-small-h);
+  }
+
+  .icon-button:hover, .icon-button[aria-expanded="true"] {
+    background: var(--ghost-hover);
+    color: var(--text);
+  }
+
+  /* On (the List switch, a favourite's star, the pin): its icon in --text,
+     with no fill of its own, as every board draws it; its shape says the
+     rest (a filled star, a filled pin). */
+  .icon-button[aria-pressed="true"] {
+    color: var(--text);
+  }
+
+  .icon-button:active {
+    background: var(--ghost-press);
+    color: var(--text);
+  }
+
+  /* Over what a list or a place sets an icon button's words to. */
+  .icon-button:hover:not([aria-disabled="true"]) {
+    color: var(--accent-text);
+  }
+
+  .icon-button[aria-disabled="true"] {
+    background: none;
+    color: var(--faint);
+  }
+}

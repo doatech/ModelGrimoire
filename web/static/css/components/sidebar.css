@@ -1,0 +1,369 @@
+/* The sidebar (design.md, "The frame"): the place's own part of the column
+   on --base, under the rail (rail.css), 20 down from it, 12 in, its parts
+   20 apart. Items are 28 rows, 8 in, --radius-sm: a 16 icon in --faint, the
+   name in --muted, a count at the right in --type-label; the current item
+   --text on --hover, its icon --accent-text, as under the pointer. A group
+   is a 28 label in --muted with a caret that folds it. At its foot, the
+   drive and its free space over a 3 meter. When the groups don't fit they
+   scroll between the rail and the foot. Under 900 it hides behind the rail,
+   and slides out over the panel as a sheet (is-side-out) with a head of its
+   own: the place's name at --type-place in --text-2, More and Add a model
+   (round, on --hover with --ring-pill, a pill's fill under the pointer). */
+
+@layer components {
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+    min-height: 0;
+    padding: 20px 12px 12px;
+    background: var(--base);
+  }
+
+  .sidebar-head {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    height: 28px;
+    padding-left: 8px;
+  }
+
+  .sidebar-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: var(--type-place);
+    letter-spacing: normal;
+    color: var(--text-2);
+  }
+
+  .sidebar-add {
+    border-radius: var(--radius-full);
+    background: var(--hover);
+    box-shadow: var(--ring-pill);
+    color: var(--text-2);
+  }
+
+  /* It answers the pointer as a pill does. */
+  .sidebar-add:hover {
+    background: var(--pill-hover);
+  }
+
+  .sidebar-add:active {
+    background: var(--pill-on);
+    box-shadow: var(--ring-pill-on);
+  }
+
+  /* What the place puts under the head (Settings' Find a setting): it
+     stays as the groups scroll. */
+  .sidebar-top {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+  }
+
+  .sidebar-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex: 1 1 auto;
+    min-height: 0;
+    /* Room for the inset focus ring at the edges. The scrollbar's kept
+       room (.scrolls) goes in the sidebar's 12 on the right, so the items
+       reach 12 from its edge as in the boards, the bar beside them. */
+    margin: -2px -12px -2px 0;
+    padding: 2px 2px 2px 0;
+  }
+
+  .sidebar-group, .sidebar-items {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    align-self: flex-start;
+    height: 28px;
+    /* 7 inside a button's 1 px border: its words start 8 in, with the
+       items' icons. */
+    padding: 0 7px;
+    border-radius: var(--radius-sm);
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .sidebar-label:hover {
+    color: var(--text-2);
+  }
+
+  .sidebar-caret {
+    display: flex;
+  }
+
+  /* A group whose label has a button: Collections' +, Folders' Unfold
+     every folder. */
+  .sidebar-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sidebar-group-add {
+    margin-right: 2px;
+  }
+
+  /* A tree's items: 12 in a level, a caret before a folder with folders in
+     it (its place kept by one without). */
+  .sidebar-item[data-level="1"] { padding-left: 20px; }
+  .sidebar-item[data-level="2"] { padding-left: 32px; }
+  .sidebar-item[data-level="3"] { padding-left: 44px; }
+  .sidebar-item[data-level="4"] { padding-left: 56px; }
+  .sidebar-item[data-level="5"] { padding-left: 68px; }
+  .sidebar-item[data-level="6"] { padding-left: 80px; }
+
+  .sidebar-tree-caret {
+    position: relative;
+    display: flex;
+    flex: none;
+    justify-content: center;
+    width: 8px;
+    margin-right: -2px;
+    color: var(--muted);
+  }
+
+  /* Its target is 24 wide and the row's height, around the 8 it draws, so
+     a press beside the triangle unfolds the folder and doesn't open it. */
+  .sidebar-tree-caret::before {
+    content: "";
+    position: absolute;
+    inset: -10px -6px -10px -10px;
+  }
+
+  .sidebar-tree-caret.is-blank {
+    visibility: hidden;
+  }
+
+  .sidebar-item[aria-expanded="false"] .sidebar-tree-caret {
+    transform: rotate(-90deg);
+  }
+
+  /* A drop target while the place's rows are dragged over it. */
+  .sidebar-item.is-drop {
+    background: var(--accent-wash);
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    color: var(--text);
+  }
+
+  .sidebar-label[aria-expanded="false"] .sidebar-caret {
+    transform: rotate(-90deg);
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    text-decoration: none;
+    outline-offset: -2px;
+  }
+
+  /* The way about is quieter than the work beside it: an item's icon says
+     again what its name says, so it rests in --faint. */
+  .sidebar-item > .icon {
+    color: var(--faint);
+  }
+
+  .sidebar-item:hover {
+    background: var(--hover);
+    color: var(--text-2);
+  }
+
+  .sidebar-item[aria-current="page"] {
+    background: var(--hover);
+    color: var(--text);
+  }
+
+  /* Where you are and under the pointer, an item's icon takes the accent's
+     words' colour; a state's shape keeps its own. */
+  .sidebar-item:is(:hover, [aria-current="page"]):not(.sidebar-fact) > .icon {
+    color: var(--accent-text);
+  }
+
+  /* A state's 14 shape in the 16 an icon takes. */
+  .sidebar-state {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+  }
+
+  /* A state with nothing in it is quiet: its shape in the item's colour,
+     as an icon is, and still. */
+  .sidebar-state.is-idle .state {
+    color: inherit;
+  }
+
+  .sidebar-item-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sidebar-item-count {
+    flex: none;
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  /* A setting or a fact, not a place: its value at the right in --text-3,
+     and a line under it in --muted where there is one. */
+  .sidebar-entry {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 7 inside a button's 1 px border, so its words line up with a fact's. */
+  .sidebar-setting {
+    width: 100%;
+    padding: 0 7px;
+    text-align: left;
+  }
+
+  .sidebar-setting[aria-expanded="true"] {
+    background: var(--hover);
+    color: var(--text-2);
+  }
+
+  .sidebar-fact:hover {
+    background: none;
+    color: var(--muted);
+  }
+
+  .sidebar-item-value {
+    flex: none;
+    color: var(--text-3);
+  }
+
+  .sidebar-item-line {
+    padding: 0 8px 6px;
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  /* The work on the models while it runs, over the foot: a 28 line of the
+     working circle, its words in --text-2 and its count in --muted, the bar
+     under it; it shows its place in Activity under the pointer. */
+  .sidebar-work {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: none;
+    padding: 6px 8px 8px;
+    border-radius: var(--radius-sm);
+    color: var(--text-2);
+    text-align: left;
+    outline-offset: -2px;
+  }
+
+  .sidebar-work:hover {
+    background: var(--hover);
+    color: var(--text);
+  }
+
+  .sidebar-work-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font: var(--type-label);
+    letter-spacing: normal;
+  }
+
+  .sidebar-work-words {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sidebar-work-count {
+    flex: none;
+    color: var(--muted);
+  }
+
+  .sidebar-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: none;
+    padding: 0 8px 4px;
+  }
+
+  .sidebar-drive {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .sidebar-meter {
+    height: 3px;
+    border-radius: var(--radius-full);
+    background: var(--track-soft);
+    overflow: hidden;
+  }
+
+  .sidebar-meter-used {
+    display: block;
+    height: 3px;
+    border-radius: var(--radius-full);
+    background: var(--faint);
+    transform-origin: left;
+  }
+
+  /* Under 900 the sidebar hides behind the rail; the current place's rail
+     button slides it out over the panel. It is placed over the panel while
+     it is put away too, so it leaves from there (the motion layer). */
+  .is-narrow-side .sidebar-head {
+    display: flex;
+  }
+
+  .is-narrow-side .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: var(--rail-w);
+    z-index: 2;
+    display: none;
+    width: var(--side-w);
+    padding-top: 14px;
+    border-right: 1px solid var(--line);
+    box-shadow: var(--shadow-pop);
+  }
+
+  .is-narrow-side.is-side-out .sidebar {
+    display: flex;
+  }
+}

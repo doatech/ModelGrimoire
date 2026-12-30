@@ -1,0 +1,65 @@
+/* Fields (design.md, "Components"; the States board's Fields): 32 tall, 10
+   in, on --field inside an --edge, words in --text-2, a placeholder in
+   --muted, a machine's value in mono. Typing: the edge in --accent and the
+   ring on it. A value that can't be used: the edge in --danger and the
+   reason under it in --danger, what to use; a hint under in --muted. */
+
+@layer components {
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .field-label {
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .field-input {
+    width: 100%;
+    height: var(--field-h);
+    padding: 0 9px;
+    border-color: var(--edge);
+    border-radius: var(--radius-md);
+    background: var(--field);
+    color: var(--text-2);
+  }
+
+  .field-input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .field-input:focus {
+    border-color: var(--accent);
+  }
+
+  .field-input.is-mono {
+    font: var(--type-mono);
+    letter-spacing: normal;
+  }
+
+  .field-input[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+
+  .field-hint, .field-reason {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    color: var(--muted);
+  }
+
+  .field-reason {
+    color: var(--danger);
+  }
+
+  /* The reason's mark sits on its first line. */
+  .field-reason > .state {
+    margin-top: 1px;
+    color: var(--danger);
+  }
+}

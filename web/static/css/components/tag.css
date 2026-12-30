@@ -1,0 +1,25 @@
+/* Tags (design.md, "Components"): 22 tall, 8 in, round, a thin ring. A
+   state's tag starts with its shape ("1.3 is out"); a base model's is plain,
+   in --pill-text, with no dot: colour is only ever a state. */
+
+@layer components {
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    height: var(--tag-h);
+    padding: 0 7px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-full);
+    box-shadow: var(--ring-tag);
+    font: var(--type-label);
+    letter-spacing: normal;
+    white-space: nowrap;
+    color: var(--text-3);
+  }
+
+  .tag-base {
+    color: var(--pill-text);
+  }
+}

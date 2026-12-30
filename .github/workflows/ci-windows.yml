@@ -1,0 +1,89 @@
+name: CI on Windows
+
+# The packages that have Windows code, and the exe, on a pull request that is
+# ready, as CI's Linux job is run (ci.yml). It is the slower run, so it runs
+# only when what it builds or tests can have changed: the Go code, what its
+# packages read (testdata, migrations), the modules, the notices. A
+# pull request that changes only the UI's files runs Linux alone; its exe is
+# had by running this by hand on its branch. The whole suite runs on Linux,
+# and on Windows before a release is built (release.yml).
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "**.go"
+      - "go.mod"
+      - "go.sum"
+      - "cmd/**"
+      - "internal/**"
+      - "web/static/THIRD-PARTY-NOTICES.txt"
+      - ".github/workflows/ci-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A draft's run, which skips its jobs, has a group of its own: a push and
+# Ready for review a second apart would have it cancel the ready run.
+concurrency:
+  group: ci-windows-${{ github.ref }}-${{ github.event.pull_request.draft && 'draft' || 'ready' }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows · its packages, exe
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # The cache comes back with its first build's times, and Go deletes
+      # what a run's first command doesn't use once that is 5 days old (a
+      # trim, at most daily): a trim noted as just made keeps it whole.
+      - name: Keep the build cache whole
+        run: d="$(go env GOCACHE)" && mkdir -p "$d" && date +%s > "$d/trim.txt"
+
+      # The packages that name Windows, by a _windows file or runtime.GOOS:
+      # the window, the Recycle Bin, NTFS links, DPAPI, file locking, the swap
+      # of a running exe. Not web (its browser tests run on Linux, and on
+      # Windows only at a release) nor cmd/release (the release runs it, and
+      # is where a break in it would show).
+      - name: Tests of the packages with Windows code
+        run: |
+          pkgs="$({ git ls-files '*_windows.go' '*_windows_test.go'; git grep -l 'runtime\.GOOS' -- '*.go'; } | xargs -n 1 dirname | sort -u | grep -vxE 'web|cmd/release' | sed 's|^|./|')"
+          echo "$pkgs"
+          go test -count=1 $pkgs
+
+      # The tests only Windows can run, again with -v, so the log shows each
+      # ran and didn't skip (#194).
+      - name: Windows-only tests, logged
+        run: go test -count=1 -v -run '^(TestWindowIsDark|TestTheRefusedStartBoxShows|TestWindowShowsTheExesIcon)$' ./internal/desktop/
+
+      - name: Build
+        run: >
+          CGO_ENABLED=0 go build -trimpath
+          -ldflags "-s -w -H windowsgui -X github.com/doatech/modelgrimoire/internal/version.Version=0.0.0-dev+${GITHUB_SHA::7}"
+          -o dist/ModelGrimoire.exe ./cmd/modelgrimoire
+
+      - name: Build for Linux
+        run: CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o dist/modelgrimoire ./cmd/modelgrimoire
+
+      # #22: the notices the About box shows are the modules this exe links,
+      # each with a licence we take; a go.sum change has them made again.
+      - name: Third-party notices
+        run: go run ./cmd/release notices -check web/static/THIRD-PARTY-NOTICES.txt dist/ModelGrimoire.exe dist/modelgrimoire
+
+      # The exe of this pull request, for the owner to try before it merges.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ModelGrimoire-${{ github.sha }}
+          path: dist/ModelGrimoire.exe
+          retention-days: 7

@@ -1,0 +1,174 @@
+/* The rail (design.md, "The frame"): the places, at the top of the
+   sidebar's column on --base. First Search, a 32 field to look at and a
+   button to press, with Add a model beside it; then the places as 28 rows,
+   8 in, --radius-sm: a 16 icon in --muted and the name in --text-3; the
+   place shown is --text, its icon --accent-text, with its More at the
+   right, and no ground of its own: the item under it has that. Downloads
+   and Activity carry a 6 dot at the right: --working while anything runs,
+   --needs-you while a download waits for the person, with how many before
+   it. Under 900 it is 48 wide, its icons alone in 32 squares, 4 apart. */
+
+@layer components {
+  .rail {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+    padding: 12px 12px 0;
+    background: var(--base);
+  }
+
+  .rail-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    margin-bottom: 12px;
+  }
+
+  .rail-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+
+  .rail-place {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 28px;
+    padding: 0 7px;
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    text-align: left;
+    outline-offset: -2px;
+  }
+
+  .rail-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-3);
+  }
+
+  .rail-place:hover {
+    background: var(--hover);
+    color: var(--accent-text);
+  }
+
+  .rail-place:active {
+    background: var(--ghost-press);
+  }
+
+  .rail-place[aria-current="page"] {
+    color: var(--accent-text);
+  }
+
+  .rail-place[aria-current="page"] .rail-name {
+    font-weight: var(--weight-medium);
+    color: var(--text);
+  }
+
+  /* Search: a field's height and edge, its key at the right. */
+  .rail-top > .rail-place {
+    height: 32px;
+    border-color: var(--line);
+    border-radius: var(--radius-md);
+    background: var(--box);
+  }
+
+  .rail-top > .rail-place:hover {
+    background: var(--hover);
+  }
+
+  .rail-top .rail-name, .rail-key {
+    color: var(--muted);
+  }
+
+  .rail-key {
+    flex: none;
+    font: var(--type-label);
+    letter-spacing: normal;
+  }
+
+  .rail-count {
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .rail-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin-right: 3px;
+    border-radius: var(--radius-full);
+  }
+
+  .rail-dot.is-working {
+    background: var(--working);
+  }
+
+  .rail-dot.is-needs-you {
+    background: var(--needs-you);
+  }
+
+  /* The place's More lies over the end of its row, which makes room. */
+  .rail-item > .sidebar-more {
+    position: absolute;
+    right: 0;
+  }
+
+  .rail-item:has(> .sidebar-more:not([hidden])) > .rail-place {
+    padding-right: 32px;
+  }
+
+  /* Under 900: icons alone, over the sidebar's sheet. */
+  .is-narrow-side .rail {
+    position: relative;
+    z-index: 3;
+    gap: 4px;
+    padding: 12px 8px;
+  }
+
+  .is-narrow-side .rail-top {
+    margin-bottom: 0;
+  }
+
+  .is-narrow-side :is(.rail-name, .rail-key, .rail-count) {
+    display: none;
+  }
+
+  .is-narrow-side .rail-place {
+    justify-content: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-color: transparent;
+    border-radius: var(--radius-md);
+    background: none;
+  }
+
+  .is-narrow-side .rail-place:is(:hover, [aria-current="page"]) {
+    background: var(--ghost-hover);
+  }
+
+  .is-narrow-side .rail-item:last-child {
+    margin-top: auto;
+  }
+
+  .is-narrow-side .rail-dot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    margin: 0;
+    box-shadow: 0 0 0 2px var(--base);
+  }
+}

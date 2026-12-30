@@ -1,0 +1,765 @@
+/* Settings, Restore and first run (design.md, "Settings" and "First run";
+   the Settings, SettingsDownloads, FirstRun and FirstRunScan boards). A
+   section is a page 40 in and 40 down, at most 680 wide, centred: its
+   title, a line, then its groups 24 apart, each a 28 label over a box on
+   --box, its rows 16 in and 10 down with a --line-soft between them. First
+   run is shown instead of the frame, on --base, at most 640 wide. */
+
+@layer places {
+  /* ── A section ─────────────────────────────────────────────────── */
+  /* The page is centred in the panel: the scrollbar's room is kept on
+     both sides, so it doesn't push the page 5 left of the middle. */
+  .settings {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: var(--gutter-page) var(--gutter-page) 32px;
+    scrollbar-gutter: stable both-edges;
+  }
+
+  .settings-page {
+    display: flex;
+    flex-direction: column;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .settings-notice:not(:empty) {
+    margin-bottom: 24px;
+  }
+
+  .settings-title, .first-run-title {
+    font: var(--type-title);
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .settings-line, .first-run-line {
+    margin-top: 4px;
+    font: var(--type-reading);
+    letter-spacing: -0.165px;
+    color: var(--muted);
+  }
+
+  .settings-groups, .first-run-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-top: 28px;
+  }
+
+  .settings-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .settings-group-label {
+    display: flex;
+    align-items: center;
+    height: 28px;
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .settings-group-hint {
+    margin: -4px 0 8px;
+    color: var(--muted);
+  }
+
+  .settings-box {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-box);
+    background: var(--box);
+    box-shadow: inset 0 0 0 0.5px var(--line);
+  }
+
+  /* ── A row ─────────────────────────────────────────────────────── */
+  .settings-row {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 8px;
+    min-height: 56px;
+    padding: 10px 16px;
+  }
+
+  .settings-row-short {
+    min-height: var(--row-h);
+  }
+
+  /* The line between rows, 16 in from the box's edges. */
+  .settings-box > * + *::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 16px;
+    height: 1px;
+    background: var(--line-soft);
+  }
+
+  .settings-box > * {
+    position: relative;
+  }
+
+  .settings-row-words {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .settings-row-wraps > .settings-row-words {
+    flex-basis: 240px;
+  }
+
+  .settings-row-name {
+    font-weight: var(--weight-medium);
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .settings-row-name.is-plain {
+    font-weight: normal;
+  }
+
+  .settings-row-name.mono, .settings-row-hint.mono {
+    font: var(--type-mono);
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .settings-row-name.mono {
+    color: var(--text-3);
+  }
+
+  /* A hint may name a path (why a folder can't be ticked), one run with no
+     place to break: it breaks anywhere rather than run out of its box. */
+  .settings-row-hint {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .settings-row-end {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .settings-row-more, .settings-reason, .settings-crossed {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .settings-row-more:empty {
+    display: none;
+  }
+
+  .settings-crossed {
+    color: var(--text-3);
+  }
+
+  /* A row that is only a line under the rows (a refused folder's why). */
+  .settings-row-line {
+    min-height: 0;
+  }
+
+  .settings-row-line > .settings-row-words, .settings-row-line > .settings-row-end {
+    display: none;
+  }
+
+  .settings-lead {
+    display: flex;
+    flex: none;
+    color: var(--muted);
+  }
+
+  .settings-holds, .settings-unit, .settings-copied {
+    flex: none;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* A rule's figure, 16 from its switch, and Remove old leftovers' days
+     16 from the figure. */
+  .settings-figure, .settings-days {
+    margin-right: 8px;
+  }
+
+  /* A rule on that hasn't run yet says nothing: no room is kept for it,
+     so the days stay 16 from the switch. */
+  .settings-figure:empty {
+    display: none;
+  }
+
+  /* A unit's column, 36 wide, 16 from its field (empty for a count), so the
+     fields of a group line up. */
+  .settings-unit {
+    width: 36px;
+    margin-left: 8px;
+  }
+
+  .settings-place {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .settings-path {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--text-3);
+  }
+
+  .settings-path.is-none {
+    font: var(--type-body);
+    color: var(--muted);
+  }
+
+  /* A path on one line, cut in the middle: its start takes the ellipsis,
+     its last folders stay whole. */
+  .settings-path-cut {
+    display: flex;
+    min-width: 0;
+    white-space: pre;
+  }
+
+  .settings-path-start {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .settings-path-end {
+    flex: none;
+  }
+
+  /* What was found at a folder: a tag naming it, then what it holds, 12
+     apart. */
+  .settings-found {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  /* What a library folder holds: its count and its size, each right-aligned
+     in a column of its own, so the folders' figures line up. */
+  .settings-folder-holds .row-fact {
+    justify-content: flex-end;
+  }
+
+  .settings-folder-holds .row-fact:first-child {
+    width: 96px;
+  }
+
+  .settings-folder-holds .row-fact + .row-fact {
+    width: 64px;
+    max-width: none;
+  }
+
+  .settings-main-slot {
+    display: flex;
+    justify-content: flex-end;
+    min-width: 88px;
+  }
+
+  .settings-path-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .settings-none {
+    padding: 12px 16px;
+    color: var(--muted);
+  }
+
+  /* Where focus waits once a box's last row goes, and the add row across
+     the box's foot: the ring inside the box. */
+  .settings-none:focus-visible, .settings-add:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* The add row across the box's foot: 44, its + icon. */
+  .settings-add {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--row-h);
+    padding: 0 16px;
+    border-radius: 0 0 var(--radius-box) var(--radius-box);
+    color: var(--text-3);
+    text-align: left;
+  }
+
+  .settings-add:hover {
+    background: var(--hover);
+  }
+
+  .settings-add > .icon {
+    color: var(--muted);
+  }
+
+  .settings-add:hover > .icon {
+    color: var(--accent-text);
+  }
+
+  /* Numbers in a 96 field, a time in 64, a speed or days in 56. */
+  .settings-number {
+    width: 96px;
+    text-align: right;
+  }
+
+  .settings-clock {
+    width: 64px;
+    text-align: center;
+  }
+
+  .settings-most {
+    width: 56px;
+    text-align: center;
+  }
+
+  .settings-hours, .settings-hours-most, .settings-days {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+  }
+
+  .settings-link {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .settings-dialog-hint {
+    margin-top: 12px;
+    color: var(--muted);
+  }
+
+  /* A mono well on --field: the release's notes, the log, the notices. */
+  .settings-well {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: var(--field);
+    box-shadow: inset 0 0 0 0.5px var(--line);
+    color: var(--text-3);
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .settings-log-wrap, .settings-notes-wrap {
+    padding: 0 16px 16px;
+  }
+
+  /* 26 lines of the log. */
+  .settings-log {
+    height: calc(26 * 16px + 20px);
+  }
+
+  .settings-notes {
+    max-height: 240px;
+    white-space: pre-wrap;
+  }
+
+  .settings-notices {
+    max-height: 60vh;
+  }
+
+  .settings-version {
+    font: var(--type-heading);
+    color: var(--text);
+  }
+
+  /* ── Find a setting ────────────────────────────────────────────── */
+  /* A 28 field at the top of the sidebar, as a field is: on --field inside
+     a --line edge, as its icon and words say what it is, --radius-md, words in --text-2, the placeholder in --muted;
+     its 16 search icon in --muted 8 in, so the icon and the words stand
+     over the items' icons and names. Typing, its edge in --accent and the
+     ring on it, round the icon too. */
+  .settings-find {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--pill-h);
+    padding: 0 7px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--field);
+    color: var(--muted);
+    cursor: text;
+  }
+
+  /* What matched is said for a screen reader in a hidden line held here,
+     beside the field. */
+  .settings-find-wrap {
+    position: relative;
+  }
+
+  .settings-find:focus-within {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  /* The icon keeps its 16, so the words start where the items' names do. */
+  .settings-find > .icon {
+    flex: none;
+  }
+
+  .settings-find-input {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-2);
+  }
+
+  .settings-find-input:focus {
+    outline: none;
+  }
+
+  .settings-find-input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  /* What matches, in the sections' place: under each section's name, a 28
+     label in --muted, its boxes and rows by name, 8 in, in --muted, a long
+     one on two lines; the current one --text on --hover, as the current
+     item is. Nothing matching is one line in --muted. */
+  .settings-matches, .settings-matches-options, .settings-match-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .settings-match-group + .settings-match-group {
+    margin-top: 8px;
+  }
+
+  .settings-match-label {
+    display: flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 8px;
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .settings-match {
+    display: flex;
+    align-items: center;
+    min-height: var(--pill-h);
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .settings-match[aria-selected="true"] {
+    background: var(--hover);
+    color: var(--text);
+  }
+
+  .settings-matches-none {
+    padding: 6px 8px;
+    color: var(--muted);
+  }
+
+  /* The row or box chosen there: a --hover wash under what it holds, shown
+     for a moment, then fading (the motion layer), so nothing moves; with
+     less motion, none. */
+  .settings-box.is-found {
+    position: relative;
+  }
+
+  .settings-row.is-found, .settings-box.is-found {
+    isolation: isolate;
+  }
+
+  .is-found::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--hover);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .settings-box > .is-found:first-child::after {
+    border-top-left-radius: var(--radius-box);
+    border-top-right-radius: var(--radius-box);
+  }
+
+  .settings-box > .is-found:last-child::after {
+    border-bottom-left-radius: var(--radius-box);
+    border-bottom-right-radius: var(--radius-box);
+  }
+
+  /* ── Restore ───────────────────────────────────────────────────── */
+  .restore-changed {
+    margin-bottom: 8px;
+    color: var(--text-3);
+  }
+
+  .restore-part + .restore-part {
+    margin-top: 12px;
+  }
+
+  .restore-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--raised);
+  }
+
+  /* A head and its rows 8 in, as a dialog's rows are, so what they say
+     starts under the title; a box's 14 stands at that edge too. */
+  .restore-head, .restore-row {
+    margin-left: 0;
+    padding: 0 8px;
+  }
+
+  :is(.restore-head, .restore-row) > .choice-alone {
+    margin: 0 -5px;
+  }
+
+  .restore-row {
+    min-height: var(--row-h);
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--row-h);
+  }
+
+  .restore-words {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .restore-words > .row-name {
+    flex: none;
+  }
+
+  .restore-what {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+
+  .restore-what.is-why {
+    color: var(--needs-you);
+  }
+
+  /* A change's tags at the right, 6 apart, at most half the row; one that
+     replaces the person's own note or mark takes needs-you's edge as well
+     as its shape. */
+  .restore-tags {
+    display: flex;
+    flex: 0 1 auto;
+    gap: 6px;
+    max-width: 50%;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .tag.restore-replaces {
+    border-color: var(--needs-you-edge);
+  }
+
+  .restore-what > .state, .first-run-what > .state, .settings-row-hint > .state {
+    display: inline-block;
+    margin-right: 6px;
+    vertical-align: -2px;
+  }
+
+  /* ── First run ─────────────────────────────────────────────────── */
+  /* Centred in the window: the scrollbar's room is kept on both sides. */
+  .first-run {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    isolation: isolate;
+    height: 100vh;
+    padding: 48px 24px 32px;
+    scrollbar-gutter: stable both-edges;
+  }
+
+  /* A soft light of the accent behind the page's head. */
+  .first-run::before {
+    content: "";
+    position: fixed;
+    inset: -30% -10% 40%;
+    z-index: -1;
+    background: radial-gradient(closest-side at 35% 50%, var(--accent-wash), transparent), radial-gradient(closest-side at 65% 40%, var(--accent-wash-soft), transparent);
+    pointer-events: none;
+  }
+
+  .first-run-page {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    width: 100%;
+    max-width: 640px;
+  }
+
+  .first-run-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+
+  .first-run-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-md);
+    background: var(--ghost-hover);
+    color: var(--text);
+  }
+
+  .first-run-name {
+    font: var(--type-place);
+    color: var(--text-2);
+  }
+
+  .first-run-steps {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .first-run-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--pill-h);
+    padding: 0 10px;
+    border-radius: var(--radius-full);
+    font: var(--type-label);
+    font-weight: var(--weight-medium);
+    letter-spacing: normal;
+    color: var(--pill-text);
+  }
+
+  button.first-run-step:hover {
+    background: var(--ghost-hover);
+  }
+
+  .first-run-step.is-current {
+    background: var(--pill-on);
+    box-shadow: var(--ring-pill-on);
+    color: var(--text);
+  }
+
+  .first-run-step-n {
+    font-weight: normal;
+  }
+
+  .first-run-step.is-current .first-run-step-n {
+    color: var(--count-on);
+  }
+
+  .first-run-step-done {
+    display: flex;
+    color: var(--done);
+  }
+
+  .first-run-notice:not(:empty) {
+    margin-top: 24px;
+  }
+
+  .first-run-title {
+    margin-top: 28px;
+  }
+
+  .first-run-title:focus {
+    outline: none;
+  }
+
+  .first-run-tick .choice-alone {
+    margin: 0 -5px;
+  }
+
+  .first-run-path.mono {
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .first-run-tick:not(:has(.box:checked)) .first-run-path {
+    color: var(--text-3);
+  }
+
+  .first-run-what.is-why {
+    color: var(--needs-you);
+  }
+
+  .first-run-file {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .first-run-count {
+    color: var(--text-3);
+  }
+
+  /* The bar across a folder's foot while the scan reads it: a span, so
+     outside a flex box it needs its own block to have a size. */
+  .first-run-scan .progress {
+    display: block;
+  }
+
+  .first-run-more {
+    align-self: flex-start;
+    margin: -12px 0 0 -10px;
+  }
+
+  .first-run-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 24px;
+  }
+
+  .first-run-groups {
+    margin-bottom: 24px;
+  }
+
+  .first-run-foot-words {
+    flex: 1 1 200px;
+    color: var(--muted);
+  }
+
+  /* First run's main button: 32 tall at --type-body, 14 in. */
+  .first-run-next {
+    height: var(--field-h);
+    padding: 0 13px;
+    font: var(--type-body);
+    font-weight: var(--weight-medium);
+  }
+}

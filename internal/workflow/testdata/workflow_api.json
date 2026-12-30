@@ -1,0 +1,9 @@
+{
+  "1": {"inputs": {"ckpt_name": "SDXL\\juggernautXL_v9.safetensors"}, "class_type": "CheckpointLoaderSimple", "_meta": {"title": "Load Checkpoint"}},
+  "4": {"inputs": {"text": "a cat in a hat, embedding:EasyNegative, (embedding:SDXL\\fancy.pt:1.2)", "clip": ["1", 1]}, "class_type": "CLIPTextEncode", "_meta": {"title": "CLIP Text Encode (Prompt)"}},
+  "5": {"inputs": {"vae_name": "sdxl_vae.safetensors"}, "class_type": "VAELoader", "_meta": {"title": "Load VAE"}},
+  "6:1": {"inputs": {"unet_name": "flux1-dev.safetensors", "weight_dtype": "default"}, "class_type": "UNETLoader", "_meta": {"title": "Load Diffusion Model"}},
+  "6:2:1": {"inputs": {"clip_name1": "clip_l.safetensors", "clip_name2": "t5xxl_fp16.safetensors", "type": "flux", "device": "default"}, "class_type": "DualCLIPLoader", "_meta": {"title": "DualCLIPLoader"}},
+  "8": {"inputs": {"seed": 156680208700286, "steps": 20, "cfg": 7, "sampler_name": "euler", "scheduler": "normal", "denoise": 1, "model": ["1", 0]}, "class_type": "KSampler", "_meta": {"title": "KSampler"}},
+  "9": {"inputs": {"model": "custom_thing-Q8_0.gguf", "strength": 1}, "class_type": "SomeCustomLoader", "_meta": {"title": "Custom"}}
+}

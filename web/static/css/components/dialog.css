@@ -1,0 +1,368 @@
+/* The stage and dialogs (design.md, "Components"; docs/frontend.md, "The
+   stage"). The stage is one modal <dialog> over the scrim; what it shows
+   sits 96 below the panel's top, centred on the panel, or 64 clear when too
+   tall for that. A dialog: --raised, --radius-dialog; the head 16 down, 20 in and 12
+   on the right, its title and a 28 close, a line under it in --muted; the
+   body 12 in; the foot under a line, what will happen in --muted, then the
+   action, then Cancel. Delete for good has a 3 --danger strip along its top
+   and a --danger-edge round it. */
+
+@layer components {
+  .stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    /* 96 under the panel's 1 px edge. */
+    padding: calc(var(--inset) + 1px + 96px) 16px 64px;
+    background: none;
+    overflow: hidden;
+  }
+
+  .stage[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .stage::backdrop {
+    background: var(--scrim);
+  }
+
+  .stage.is-tall {
+    padding-top: 64px;
+  }
+
+  /* Centred over the panel, as the boards draw it, not over the
+     sidebar beside it (the rail alone under 900). First run has no
+     frame; the picture large has the window. */
+  .frame:not([hidden]) ~ .stage:not(:has(> .picture-large)) {
+    padding-right: calc(var(--inset) + 16px);
+    padding-left: calc(var(--side-w) + 16px);
+  }
+
+  .frame.is-narrow-side:not([hidden]) ~ .stage:not(:has(> .picture-large)) {
+    padding-left: calc(var(--rail-w) + 16px);
+  }
+
+  .dialog {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    width: 520px;
+    max-width: 100%;
+    max-height: 100%;
+    border: 1px solid transparent;
+    border-radius: var(--radius-dialog);
+    background: var(--raised);
+    box-shadow: var(--shadow-dialog);
+    overflow: hidden;
+  }
+
+  .dialog-form {
+    width: 560px;
+  }
+
+  .dialog-list {
+    width: 640px;
+  }
+
+  .dialog-restore {
+    width: 720px;
+  }
+
+  .dialog-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    /* 16 down, 20 in and 12 on the right from the box's edge: its 1 px
+       border (which a contrast theme paints) is the first of each, here,
+       in the line, the body and the foot. */
+    padding: 15px 11px 0 19px;
+  }
+
+  .dialog-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font: var(--type-heading);
+    letter-spacing: -0.2px;
+    color: var(--text);
+  }
+
+  .dialog-line {
+    flex: none;
+    margin: 4px 19px 0;
+    color: var(--muted);
+  }
+
+  .dialog-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    /* 12 in from the box's edge, 11 inside its border; on the right the
+       scrollbar's kept room (.scrolls) is most of it. */
+    padding: 12px 1px 12px 11px;
+  }
+
+  .dialog-body:empty {
+    display: none;
+  }
+
+  /* With no line under the title, a group's label goes right under it, as
+     Move's "To" does on the Move board. */
+  .dialog-line[hidden] + .dialog-body:has(> .dialog-label:first-child) {
+    padding-top: 4px;
+  }
+
+  /* With no body, the line keeps clear of the foot's line. */
+  .dialog-line:has(+ .dialog-body:empty) {
+    margin-bottom: 16px;
+  }
+
+  /* A dialog's row: 8 in, at least 48 tall for two lines, and 4 clear of
+     the next where a long line wraps. */
+  .dialog-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 4px 8px;
+  }
+
+  .dialog-row-words {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* A name is cut at the end, whole in its tooltip: one long unbroken
+     name would widen the body and make it scroll sideways. */
+  .dialog-row-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: var(--weight-medium);
+    color: var(--text);
+  }
+
+  .dialog-row-line, .dialog-row-end {
+    color: var(--muted);
+  }
+
+  .dialog-row-end {
+    flex: none;
+  }
+
+  /* A row that will stay as it is: its name in --muted, the line saying
+     why. */
+  .dialog-row.is-dimmed .dialog-row-name {
+    color: var(--muted);
+  }
+
+  /* A group's label in a dialog's body: 28 tall, 8 in, in --muted. */
+  .dialog-label {
+    display: flex;
+    align-items: center;
+    flex: none;
+    height: var(--pill-h);
+    padding: 0 8px;
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .dialog-label:not(:first-child) {
+    margin-top: 8px;
+  }
+
+  /* Move's folders: 44 radio rows, 8 in, --radius-md, the chosen one on
+     --hover; its folder icon, its place, its reason in --muted. */
+  .move-choice {
+    display: flex;
+    min-height: var(--row-h);
+    /* 8 in, 7 inside its 1 px border. */
+    padding: 0 7px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+
+  .move-choice:hover, .move-choice.is-chosen {
+    background: var(--hover);
+  }
+
+  .move-choice .choice-words {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .move-choice .icon {
+    flex: none;
+    color: var(--muted);
+  }
+
+  .move-choice-name {
+    flex: none;
+    max-width: 60%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: var(--weight-medium);
+    color: var(--text);
+  }
+
+  /* Another folder… is a choice still to make, not a folder's name: in
+     --text-3 at 400, as the Move board draws it. */
+  .move-choice-name.move-choice-other {
+    font-weight: 400;
+    color: var(--text-3);
+  }
+
+  .move-choice-reason {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+
+  .move-reading {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    color: var(--muted);
+  }
+
+  /* Move's and Delete's rows under the folders, a model's whole line kept. */
+  .move-what, .delete-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .move-what .dialog-row-line, .delete-rows .dialog-row-line {
+    overflow-wrap: anywhere;
+  }
+
+  /* Move's line: from and to, then what goes with it, each whole, words of
+     their own 12 apart. Where both don't fit, what goes with it goes under,
+     rather than squeeze either into lines of its own. */
+  .move-what .row-facts {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .move-what .row-fact + .row-fact {
+    flex-shrink: 1;
+    max-width: none;
+  }
+
+  .dialog-row > .picture {
+    align-self: center;
+  }
+
+  /* A dialog's words in the body, and an address shown whole before the
+     browser opens it. */
+  .dialog-text {
+    margin: 0;
+    padding: 0 8px;
+    color: var(--text-2);
+  }
+
+  /* The address whole in mono: its host in --text at medium weight, the
+     rest in --muted, so where it goes reads in one place. */
+  .open-page-url {
+    margin: 0;
+    padding: 4px 8px;
+    font: var(--type-mono);
+    letter-spacing: normal;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .open-page-host {
+    font-weight: var(--weight-medium);
+    color: var(--text);
+  }
+
+  .dialog-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    padding: 12px 11px 11px 19px;
+    border-top: 1px solid var(--line);
+  }
+
+  .dialog-summary {
+    flex: 1 1 160px;
+    min-width: 0;
+    color: var(--muted);
+  }
+
+  /* Deleting for good: the red edge and strip, its line in --text-3, and a
+     44 row on --field with the box to tick before the action can run. */
+  .dialog.is-for-good {
+    border-color: var(--danger-edge);
+  }
+
+  .dialog.is-for-good::before {
+    content: "";
+    flex: none;
+    height: 3px;
+    background: var(--danger);
+  }
+
+  .dialog.is-for-good .dialog-line {
+    color: var(--text-3);
+  }
+
+  .dialog .dialog-tick {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--row-h);
+    margin-top: 8px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-box);
+    background: var(--field);
+    box-shadow: inset 0 0 0 0.5px var(--line);
+  }
+
+  /* The snippet to paste into extra_model_paths.yaml. */
+  .snippet {
+    padding: 12px;
+    border-radius: var(--radius-md);
+    background: var(--field);
+    box-shadow: inset 0 0 0 0.5px var(--line);
+    white-space: pre-wrap;
+    color: var(--text-2);
+  }
+
+  /* Where it goes: a label, then each file whole on a line of its own. */
+  .snippet-files {
+    margin-top: 12px;
+    color: var(--muted);
+  }
+
+  .snippet-file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-3);
+    overflow-wrap: anywhere;
+  }
+}

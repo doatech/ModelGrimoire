@@ -1,0 +1,59 @@
+/* Notices (design.md, "The frame", Notices): a 10-radius strip on --notice,
+   12 in, an 8 dot in its state's colour, the lead at --weight-medium and the
+   rest in --muted, then its buttons, 10 apart. */
+
+@layer components {
+  .notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 5px 5px 5px 11px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-box);
+    background: var(--notice);
+    box-shadow: inset 0 0 0 0.5px var(--line);
+  }
+
+  .notice-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--muted);
+  }
+
+  .notice-dot.is-new {
+    background: var(--new);
+  }
+
+  .notice-dot.is-needs-you {
+    background: var(--needs-you);
+  }
+
+  .notice-dot.is-done {
+    background: var(--done);
+  }
+
+  .notice-dot.is-working {
+    background: var(--working);
+  }
+
+  .notice-words {
+    flex: 1 1 200px;
+    min-width: 0;
+    margin: 0;
+    color: var(--text);
+  }
+
+  .notice-lead {
+    font-weight: var(--weight-medium);
+  }
+
+  /* Its leading space and this make 8 between the lead and the rest. */
+  .notice-rest {
+    margin-left: 4px;
+    color: var(--muted);
+  }
+}

@@ -1,0 +1,297 @@
+/* The panel and its parts (design.md, "The frame"): one surface on
+   --panel inset from the window, its 48 bar, the 44 tab row of pill tabs
+   with the view's controls at the right, then the list, and the right pane
+   beside it, a card on --box 8 in from the panel, 264 to 340 wide. Under 1100 the pane
+   is a sheet over the list's right edge (the frame's is-sheet-pane), shown
+   only when asked for (is-out), on --panel with an edge and --shadow-pop.
+   Everything in the panel scrolls under its bar and tab row, which stay. */
+
+@layer components {
+  /* The frame: the rail over the sidebar in one column, and the panel's
+     cell, which holds the panel 8 in from the window, and what floats over
+     it. Under 900 the column is the rail's alone (sidebar.css). */
+  .frame {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / var(--side-w) minmax(0, 1fr);
+    grid-auto-flow: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .frame.is-narrow-side {
+    grid-template: minmax(0, 1fr) / var(--rail-w) minmax(0, 1fr);
+  }
+
+  .frame:not(.is-narrow-side) > .frame-main {
+    grid-row: 1 / -1;
+  }
+
+  .frame-main {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    padding: var(--inset) var(--inset) var(--inset) 0;
+  }
+
+  .frame-main > .panel {
+    flex: 1 1 auto;
+  }
+
+  .floats {
+    position: absolute;
+    inset: var(--inset) var(--inset) var(--inset) 0;
+    pointer-events: none;
+  }
+
+  .floats > * {
+    pointer-events: auto;
+  }
+
+  .panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    background: var(--panel);
+    overflow: hidden;
+  }
+
+  .panel-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    /* 48 over its line, as the boards draw it. */
+    height: calc(var(--bar-h) + 1px);
+    padding: 0 12px 0 16px;
+    border-bottom: 1px solid var(--line-soft);
+    white-space: nowrap;
+  }
+
+  /* Where you are: the place's icon, the place (a link back), a chevron and
+     the view's name at --weight-medium in --text-2. It cuts last. */
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 1 auto;
+    min-width: 0;
+    color: var(--muted);
+  }
+
+  .crumbs-icon, .crumbs-chevron {
+    display: flex;
+    flex: none;
+  }
+
+  /* A state's 14 shape stands in a 16 icon's place, quiet: the crumb's
+     colour, as the sidebar draws it with nothing in it. */
+  .crumbs-icon {
+    justify-content: center;
+    min-width: 16px;
+  }
+
+  .crumbs-icon > .state {
+    color: inherit;
+  }
+
+  /* A 24 target round its words, drawn where the words are. */
+  .crumbs-link {
+    display: flex;
+    align-items: center;
+    flex: none;
+    height: 24px;
+    margin: 0 -4px;
+    padding: 0 4px;
+    border-radius: var(--radius-xs);
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .crumbs-link:hover {
+    color: var(--text-2);
+  }
+
+  .crumbs-here {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: var(--type-body);
+    font-weight: var(--weight-medium);
+    letter-spacing: inherit;
+    color: var(--text-2);
+  }
+
+  .panel-bar-words {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: right;
+    color: var(--muted);
+  }
+
+  /* Several facts (["55 models", "6.28 MB"]) sit at the right, 12 apart. */
+  .panel-bar-words > .row-facts {
+    justify-content: flex-end;
+  }
+
+  .panel-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    height: var(--row-h);
+    padding: 0 8px;
+  }
+
+  .panel-tabs > .pill-tabs-wrap {
+    flex: 0 1 auto;
+  }
+
+  .panel-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    margin-left: auto;
+  }
+
+  /* A tab row with no tabs draws no band: its tools sit at the bar's right,
+     before its words, which then take only their own width. */
+  .panel-bar:has(> .panel-tools) > .panel-bar-words {
+    flex: 0 1 auto;
+  }
+
+  .panel-main {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* With no tab row between them, what the panel holds starts 7 under the
+     bar's line, as the tab row's pills do. */
+  .panel-bar + .panel-main > .panel-list, .panel-tabs[hidden] + .panel-main > .panel-list {
+    padding-top: 7px;
+  }
+
+  .panel-bar + .panel-main > .pane, .panel-tabs[hidden] + .panel-main > .pane {
+    margin-top: 8px;
+  }
+
+  /* The list takes the room before a right pane, which keeps its least
+     width at any usual window (the boards: the list 999 1 480, the pane 1 0
+     its least). */
+  .panel-list {
+    display: flex;
+    flex-direction: column;
+    flex: 999 1 480px;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .pane {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 0 1 340px;
+    min-width: 264px;
+    /* A card in the panel, not a column ruled off from it: level with the
+       first group head's band, and as far in as the bands are. */
+    margin: 1px 8px 8px 6px;
+    padding: 16px 20px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-box);
+    background: var(--box);
+    /* Down only: a long word or file name breaks rather than widen it. */
+    overflow-wrap: anywhere;
+  }
+
+  .pane-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pane-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: var(--type-heading);
+    letter-spacing: -0.2px;
+  }
+
+  /* The pane's close shows only when it is a sheet. */
+  .pane-close {
+    display: none;
+  }
+
+  .is-sheet-pane .pane {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    display: none;
+    width: 340px;
+    max-width: calc(100% - 48px);
+    margin: 0;
+    border: 1px solid var(--line);
+    border-right: 0;
+    background: var(--panel);
+    border-radius: var(--radius-lg) 0 0 0;
+    box-shadow: var(--shadow-pop);
+  }
+
+  .is-sheet-pane .pane.is-out {
+    display: flex;
+  }
+
+  .is-sheet-pane .pane-close {
+    display: inline-flex;
+  }
+
+  /* Files dragged over the window (frame/drop.js): the panel takes the
+     accent's wash with a 2 outline inside, and a chip at the pointer says
+     what the drop opens, or why it can't in --muted. */
+  .panel.is-drop-target {
+    background-image: linear-gradient(var(--accent-wash), var(--accent-wash));
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .drop-chip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    height: var(--pill-small-h);
+    padding: 0 8px;
+    border-radius: var(--radius-full);
+    background: var(--raised);
+    box-shadow: var(--shadow-tip);
+    font: var(--type-label);
+    letter-spacing: normal;
+    white-space: nowrap;
+    color: var(--text-2);
+    pointer-events: none;
+  }
+
+  .drop-chip[hidden] {
+    display: none;
+  }
+
+  .drop-chip.is-refused {
+    color: var(--muted);
+  }
+}

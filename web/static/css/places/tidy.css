@@ -1,0 +1,583 @@
+/* Tidy up (design.md, "Tidy up"; the Tidy, TidyApplying, TidyUpdates,
+   TidyUnidentified and TidyStorage boards). The rows are the one row style
+   (.row, .group-head); what is Tidy up's own: a row's fix select, 96 wide,
+   the fix a pick would give in --text-3 until the row is picked, then its
+   fix in its operation's colour; the plan in the right pane, 300 to 340, 20 in, its
+   steps down a road; the Automatic rules in the sidebar; Storage's shares. */
+
+@layer places {
+  .panel.is-tidy .panel-list {
+    position: relative;
+  }
+
+  .tidy-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .tidy-none {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* Updates' Empty above the rows that can't be checked: its own height. */
+  .tidy-none.is-above {
+    flex: none;
+  }
+
+  .tidy-reading {
+    padding: 0 16px;
+    line-height: var(--row-h);
+    color: var(--muted);
+  }
+
+  /* A row: the box, a picture, the name and its line, the size, then its
+     controls; 8 in at the right, as the board draws it. */
+  .tidy-row {
+    padding-right: 8px;
+  }
+
+  .tidy-row .row-name.is-mono {
+    font: var(--type-mono);
+    letter-spacing: normal;
+  }
+
+  .tidy-row .row-name {
+    flex: 0 1 auto;
+    max-width: 40%;
+  }
+
+  /* A file's name cut in the middle: its start takes the ellipsis, its end
+     stays whole. */
+  .tidy-row .row-name.is-file {
+    display: flex;
+    white-space: pre;
+  }
+
+  .tidy-file-start {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tidy-file-end {
+    flex: none;
+  }
+
+  /* Locked while a plan applies: the boxes and selects can't change. */
+  .tidy-row.is-locked .row-box {
+    cursor: default;
+  }
+
+  /* The fix select: a small pill, 96 wide, its words and its chevron apart,
+     8 in with the border; the fix a pick would give in --text-3, the one
+     taken in its colour. */
+  .tidy-fix {
+    justify-content: space-between;
+    width: 96px;
+    padding: 0 7px;
+    color: var(--text-3);
+  }
+
+  .tidy-fix.is-accent {
+    color: var(--accent-text);
+  }
+
+  .tidy-fix.is-danger {
+    color: var(--danger);
+  }
+
+  .tidy-fix.is-plain {
+    color: var(--text-3);
+  }
+
+  .tidy-fix .select-value {
+    min-width: 0;
+    text-align: start;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* A row's ghost is 8 in with the border, its pills the button's 10, as
+     the TidyUpdates and TidyUnidentified boards draw them. */
+  .tidy-act.button-ghost {
+    padding: 0 7px;
+  }
+
+  /* A leftover's file icon, in --muted, and an unidentified file's kind,
+     in --text-3: a 28 tile on --ghost-hover. */
+  .tidy-tile {
+    background: var(--ghost-hover);
+    color: var(--muted);
+  }
+
+  .tidy-unidentified .tidy-tile {
+    color: var(--text-3);
+  }
+
+  /* Updates: the version here as a plain tag, an arrow, the new one with
+     the new dot, 12 apart as the row's parts are. */
+  .tidy-version {
+    color: var(--pill-text);
+  }
+
+  .tidy-arrow {
+    display: flex;
+    flex: none;
+    color: var(--muted);
+  }
+
+  /* A sentence row's state shape stands alone at the row's start, the
+     sentence 12 after it, as the TidyUpdates board draws it. */
+  .tidy-lead {
+    display: flex;
+    flex: none;
+  }
+
+  .tidy-sentence {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-3);
+  }
+
+  /* The plan bar, under 1100 while rows are picked and the plan is put
+     away: the selection bar's, 44 tall, 6 in, on --raised, 20 above the
+     panel's foot and centred. What is picked, a line, Show the plan and
+     Apply the plan. */
+  .plan-bar {
+    display: none;
+  }
+
+  .is-sheet-pane:not(:has(.plan-pane.is-out)) .plan-bar:not([hidden]) {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: var(--row-h);
+    padding: 0 6px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    background: var(--raised);
+    box-shadow: var(--shadow-pop);
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .plan-bar-what {
+    padding: 0 6px 0 10px;
+    font-weight: var(--weight-medium);
+  }
+
+  /* Its facts, what is picked and what the plan frees, stay whole: the bar
+     is as wide as they are. */
+  .plan-bar-what .row-fact + .row-fact {
+    max-width: none;
+  }
+
+  .plan-bar-line {
+    width: 1px;
+    height: 20px;
+    margin: 0 6px;
+    background: var(--line);
+  }
+
+  .plan-bar .button-ghost {
+    color: var(--text-3);
+  }
+
+  /* Messages sit over the plan bar, as over the selection bar. */
+  .frame.is-sheet-pane:has(.plan-bar:not([hidden])):not(:has(.plan-pane.is-out)) ~ .messages {
+    bottom: calc(var(--inset) + 20px + var(--row-h) + 8px);
+  }
+
+  /* The plan: the right pane, 300 to 340, 20 in. */
+  .pane.plan-pane {
+    flex: 1 0 300px;
+    max-width: 340px;
+    gap: 0;
+    padding: var(--gutter-pane);
+  }
+
+  .is-sheet-pane .pane.plan-pane {
+    max-width: calc(100% - 48px);
+  }
+
+  .plan-pane .pane-head {
+    gap: 8px;
+  }
+
+  .plan-pane .pane-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* The steps scroll; the head and the foot stay. The scrollbar's kept
+     room (a thin bar, 10) is half the pane's 20 on the right, so the steps
+     end 20 from its edge, as the head and the foot do. */
+  .plan-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-right: -10px;
+  }
+
+  .plan-line, .plan-updated, .plan-note, .plan-more {
+    margin-top: 2px;
+    color: var(--muted);
+  }
+
+  .plan-updated {
+    margin-top: 8px;
+    color: var(--text-3);
+  }
+
+  .plan-note {
+    margin-top: 20px;
+  }
+
+  /* A label is a group head's title and count: "Steps 4", "Not in the
+     plan 2". */
+  .plan-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    margin: 20px 0 4px;
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .plan-steps, .plan-cant {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A step: a 14 column with its mark and the road down to the next, then
+     what it is, read down. */
+  .plan-step {
+    display: flex;
+    gap: 10px;
+  }
+
+  .plan-mark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 14px;
+    padding-top: 1px;
+  }
+
+  .plan-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin: 3px;
+    border-radius: var(--radius-full);
+    background: var(--accent-text);
+  }
+
+  .plan-dot.is-danger {
+    background: var(--danger);
+  }
+
+  .plan-dot.is-plain {
+    background: var(--text-3);
+  }
+
+  .plan-rail {
+    flex: 1 1 auto;
+    width: 1px;
+    margin: 4px 0;
+    background: var(--track);
+  }
+
+  .plan-what {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 1 0;
+    min-width: 0;
+    padding-bottom: 14px;
+  }
+
+  .plan-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .plan-op {
+    font-weight: var(--weight-medium);
+    color: var(--accent-text);
+  }
+
+  .plan-op.is-danger {
+    color: var(--danger);
+  }
+
+  .plan-op.is-plain {
+    color: var(--text-3);
+  }
+
+  .plan-frees, .plan-said {
+    color: var(--muted);
+  }
+
+  .plan-file {
+    overflow-wrap: anywhere;
+    color: var(--text-2);
+  }
+
+  .plan-cant-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 12px;
+  }
+
+  /* The foot: what the plan frees over what it costs, then Apply; while it
+     applies, a 4 bar, the step it is on and Stop after this step. */
+  .plan-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 16px;
+  }
+
+  .plan-foot-busy {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .plan-foot-busy > .progress {
+    width: auto;
+  }
+
+  .plan-foot-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .plan-foot-words {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .plan-frees-all {
+    font-weight: var(--weight-medium);
+  }
+
+  /* What it costs, a fact a line, each after its icon. */
+  .plan-costs {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .plan-cost {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+  }
+
+  .plan-cost > .icon {
+    flex: none;
+  }
+
+  /* Automatic, in the sidebar: a rule a row each, its name and switch, and
+     while it is on, when it last ran. The whole row is the switch's label:
+     it answers the pointer as a sidebar item does. */
+  .tidy-rules {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 28 tall as a sidebar item is, 40 with its line under it, as the Tidy
+     board draws a rule. */
+  .tidy-rule {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 2px;
+    min-height: 28px;
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .tidy-rule:hover {
+    background: var(--hover);
+  }
+
+  /* A name wraps rather than be cut: the row has no other words to say
+     which rule it is. */
+  .tidy-rule-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--text-2);
+  }
+
+  .tidy-rule.is-on .tidy-rule-name {
+    color: var(--text);
+  }
+
+  .tidy-rule-line, .tidy-rule-why {
+    grid-column: 1 / -1;
+    font: var(--type-label);
+    letter-spacing: normal;
+  }
+
+  /* While it says when it last ran, the line sits under the name and the
+     switch is centred on the two, as the Tidy board has them. */
+  .tidy-rule-line {
+    grid-column: 1;
+    color: var(--muted);
+  }
+
+  .tidy-rule:has(> .tidy-rule-line:not([hidden])) > .tidy-rule-switch {
+    grid-row: span 2;
+  }
+
+  .tidy-rule-why {
+    color: var(--danger);
+  }
+
+  /* Storage: a summary for each drive the library is on, then the rows, each
+     with a bar of its share. */
+  .tidy-storage {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* Each drive's summary: the library's bytes on it, what its bar holds as
+     facts at the right, each after a key in its part's shade; then the 8
+     bar, its parts 2 apart: the library's bytes in --text-3, the drive's
+     other files in --faint, free on --track. A part that holds anything
+     shows, at least 4 wide. */
+  .tidy-drives {
+    flex: none;
+  }
+
+  .tidy-drives.is-off {
+    display: none;
+  }
+
+  .tidy-drives .row-fact {
+    max-width: none;
+    color: var(--muted);
+  }
+
+  .tidy-drive-bar {
+    display: flex;
+    gap: 2px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    overflow: hidden;
+  }
+
+  .tidy-drive-part {
+    flex: 0 1 0;
+    min-width: 4px;
+  }
+
+  /* A key is a short piece of the bar, not a dot. */
+  .tidy-drive-key {
+    flex: none;
+    width: 12px;
+    height: 6px;
+    border-radius: var(--radius-full);
+  }
+
+  .tidy-drive-part.is-library, .tidy-drive-key.is-library {
+    background: var(--text-3);
+  }
+
+  .tidy-drive-part.is-other, .tidy-drive-key.is-other {
+    background: var(--faint);
+  }
+
+  .tidy-drive-part.is-free, .tidy-drive-key.is-free {
+    background: var(--track);
+  }
+
+  .tidy-storage-rows {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .tidy-part-name {
+    flex: 0 0 160px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: var(--weight-medium);
+  }
+
+  .tidy-part-count {
+    flex: 0 0 96px;
+    color: var(--muted);
+  }
+
+  /* A part's share, 6 tall, the largest part's filling the column. */
+  .tidy-share-meter {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .tidy-share-fill {
+    flex: 1 1 auto;
+    border-radius: var(--radius-full);
+    background: var(--text-3);
+    transform-origin: left;
+  }
+
+  .tidy-part-pct {
+    flex: 0 0 48px;
+    text-align: right;
+    color: var(--muted);
+  }
+
+  .tidy-part-size {
+    flex: 0 0 64px;
+    text-align: right;
+    color: var(--text-3);
+  }
+
+  /* The pages found by a name: each its title and address, then its two
+     buttons. */
+  .tidy-pages {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tidy-page-acts {
+    display: flex;
+    gap: 6px;
+    flex: none;
+  }
+}

@@ -1,0 +1,845 @@
+/* The add box (design.md, "The add box"; the Add, AddMany and Workflow
+   boards): it floats over the panel's bottom right, 16 in, without a
+   scrim, 680 wide (760 once it holds several links or a workflow's models,
+   until put away), growing with its rows to the panel less 32, past which
+   they scroll: --add outside with --radius-add, a 48 head of pill tabs and
+   Close, then the well, --add-well with --radius-add-well, 6 in. */
+
+@layer places {
+  /* The box's two widths, said once: the box takes them, and the messages
+     beside it when it is full make room for them. */
+  :root {
+    --add-w: 680px;
+    --add-w-wide: 760px;
+  }
+
+  .add-box {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    width: var(--add-w);
+    max-width: calc(100% - 32px);
+    max-height: calc(100% - 32px);
+    padding-bottom: 6px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-add);
+    background: var(--add);
+    box-shadow: var(--shadow-dialog);
+  }
+
+  /* What the box hides stays hidden, whatever display its class gives. */
+  .add-box[hidden], .add-box [hidden] {
+    display: none;
+  }
+
+  .add-box.is-wide {
+    width: var(--add-w-wide);
+  }
+
+  /* Beside a right pane (a download's, the plan, a model's Details) the box
+     floats over the list alone, 16 in from the pane's edge, so the pane's
+     foot (Pause, Cancel, Apply the plan) stays in reach: a model's Details
+     are 300; a download's and the plan grow with the window, to 340 at
+     most, which the box keeps clear of. A sheet goes as the box is pressed,
+     so it needs no room. */
+  .frame.has-pane:not(.is-sheet-pane) .add-box {
+    right: calc(340px + 24px);
+    max-width: calc(100% - 340px - 40px);
+  }
+
+  .frame.has-pane:not(.is-sheet-pane):has(.model-pane:not([hidden])) .add-box {
+    right: calc(300px + 24px);
+    max-width: calc(100% - 300px - 40px);
+  }
+
+  /* The box grown to the panel's height (is-full, set as it is measured)
+     leaves no room for the messages above it: they sit beside it at the panel's foot where the
+     panel is wide enough, else over the box, clear of its foot, so they
+     stay in the window. A media query can't read a custom property, so
+     its width is worked out: the sidebar and the insets (256),
+     the messages' 404, 16, the box and 16 to the window's inset: 1380 for
+     680, 1460 for 760. */
+  .frame.has-add:has(.add-box.is-full:not([hidden])) ~ .messages {
+    bottom: calc(var(--inset) + 16px + var(--bar-h) + 8px);
+    right: calc(var(--inset) + 32px);
+  }
+
+  /* Beside a pane they sit over the box, clear of its foot and left of
+     the pane, as they sit left of it without the box. */
+  .frame.has-add.has-pane:not(.is-sheet-pane):has(.add-box.is-full:not([hidden])) ~ .messages {
+    right: calc(var(--inset) + 340px + 40px);
+  }
+
+  @media (min-width: 1380px) {
+    .frame.has-add:not(.has-pane):has(.add-box.is-full:not(.is-wide, [hidden])) ~ .messages {
+      bottom: calc(var(--inset) + 16px);
+      right: calc(var(--inset) + 16px + var(--add-w) + 16px);
+    }
+  }
+
+  @media (min-width: 1460px) {
+    .frame.has-add:not(.has-pane):has(.add-box.is-full.is-wide:not([hidden])) ~ .messages {
+      bottom: calc(var(--inset) + 16px);
+      right: calc(var(--inset) + 16px + var(--add-w-wide) + 16px);
+    }
+  }
+
+  .add-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    height: var(--bar-h);
+    padding: 0 10px 0 12px;
+  }
+
+  /* The box's tabs have no fill at rest; the chosen one has its icon. */
+  .add-tabs {
+    gap: 2px;
+  }
+
+  .add-tabs .pill-tab {
+    background: none;
+    box-shadow: none;
+  }
+
+  .add-tabs .pill-tab:hover {
+    background: var(--ghost-hover);
+  }
+
+  .add-tabs .pill-tab[aria-selected="true"] {
+    background: var(--pill-on);
+    box-shadow: none;
+  }
+
+  .add-tabs .pill-tab:not([aria-selected="true"]) > .icon {
+    display: none;
+  }
+
+  .add-gap {
+    flex: 1 1 auto;
+  }
+
+  .add-box .icon.is-hidden {
+    display: none;
+  }
+
+  .add-well {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    margin: 0 6px;
+    border-radius: var(--radius-add-well);
+    background: var(--add-well);
+    box-shadow: inset 0 0 0 0.5px var(--line);
+    overflow: hidden;
+  }
+
+  .add-pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 6px;
+  }
+
+  /* A pane that scrolls keeps the room for its bar at its right (.scrolls);
+     its own padding there gives way to it, so what is in it sits about as
+     far in from the well's right as from its left. */
+  .add-pane.scrolls {
+    padding-right: 0;
+  }
+
+  /* The well's words. */
+  .add-hint, .add-note {
+    padding: 0 8px 8px;
+    color: var(--muted);
+  }
+
+  .add-note {
+    font: var(--type-label);
+    letter-spacing: normal;
+  }
+
+  /* The foot's words: how many need you, with the shape, then facts. */
+  .add-summary {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    color: var(--muted);
+  }
+
+  /* Its facts, and the Link tab's, are short numbers: whole, never
+     wrapped. */
+  .add-summary .row-fact, .add-stands .row-fact {
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  .add-needs {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-3);
+  }
+
+  /* The field: a link at reading size, on the well. */
+  .add-field-row {
+    display: flex;
+    align-items: center;
+    min-height: var(--row-h);
+    padding: 0 8px;
+  }
+
+  .add-field {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: none;
+    font: var(--type-reading);
+    color: var(--text);
+  }
+
+  .add-field::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  /* The field is bare, as Search's is: the box around it is what has
+     focus, and its caret shows where. */
+  .add-field:focus {
+    outline: none;
+  }
+
+  /* A select in the box is a soft pill: no fill or ring until hovered. */
+  .add-box .select-small {
+    padding: 0 6px;
+    border-radius: var(--radius-sm);
+    background: none;
+    box-shadow: none;
+    color: var(--text-3);
+  }
+
+  .add-box .select-small:hover, .add-box .select-small[aria-expanded="true"] {
+    background: var(--ghost-hover);
+    color: var(--text);
+  }
+
+  .add-box .select-small .select-value {
+    max-width: 260px;
+  }
+
+  /* One file: its variant in words, where a select would stand, in the
+     select's type, so a row with one file reads as one with several. */
+  .add-variant {
+    flex: none;
+    padding: 0 6px;
+    font: var(--type-label);
+    font-weight: var(--weight-medium);
+    letter-spacing: normal;
+    white-space: nowrap;
+    color: var(--text-3);
+  }
+
+  /* A row's size, a column of its own before the folder. */
+  .add-size {
+    flex: none;
+    min-width: 60px;
+    white-space: nowrap;
+    text-align: right;
+    color: var(--muted);
+  }
+
+  /* ── Link: one link shown whole ─────────────────────────────────────── */
+  .add-link-pane:has(> .add-single) {
+    padding: 12px 2px 12px 12px;
+  }
+
+  .add-single {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* One line: a long name is cut, "from …" gives way first, the × stays at
+     its end. */
+  .add-title-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: var(--type-reading);
+  }
+
+  .add-title-line > .add-leave {
+    flex: none;
+    margin-left: auto;
+  }
+
+  .add-tag {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 0 6px 0 4px;
+    border-radius: var(--radius-sm);
+    background: var(--ghost-hover);
+    color: var(--text-2);
+  }
+
+  .add-tag-icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--text-2);
+  }
+
+  .add-tag-name, .add-from {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .add-from {
+    flex: 0 100 auto;
+    min-width: 0;
+    color: var(--muted);
+  }
+
+  /* What it is, under the tag, in line with it. */
+  .add-about-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding-left: 4px;
+  }
+
+  .add-about-lines > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+
+  .add-about-lines > .add-what {
+    color: var(--text-3);
+  }
+
+  .add-stands {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .add-single[data-state="needs"] .add-stands, .add-single[data-state="failed"] .add-stands,
+  .add-single[data-state="refused"] .add-stands, .add-single[data-state="pick"] .add-stands {
+    white-space: normal;
+    color: var(--text-3);
+  }
+
+  .add-single-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    margin: 0 -4px -4px;
+  }
+
+  .add-answers {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── Links: a row each ──────────────────────────────────────────────── */
+  .add-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .add-rows:empty {
+    display: none;
+  }
+
+  .add-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 6px 0 8px;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 52px;
+  }
+
+  /* The line between rows, and above the field under them, 8 in from the
+     rows' sides. */
+  .add-row + .add-row::before, .add-rows + .add-field-row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 8px;
+    left: 8px;
+    height: 1px;
+    background: var(--line-soft);
+  }
+
+  .add-rows + .add-field-row {
+    position: relative;
+  }
+
+  .add-row.is-ask {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .add-row[data-state="looking"], .add-row[data-state="waiting"], .add-row[data-state="held"], .add-row[data-state="queueing"] {
+    min-height: var(--row-h);
+    contain-intrinsic-size: auto 44px;
+  }
+
+  /* A row's 28 tile, the kind's shape. */
+  .add-tile {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    background: var(--ghost-hover);
+    color: var(--muted);
+  }
+
+  /* A ready row has no shape: its slot stays, so the tiles line up. */
+  .add-shape {
+    display: inline-flex;
+    flex: none;
+    width: 14px;
+  }
+
+  .add-row-words {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .add-row.is-ask .add-row-words {
+    flex-basis: 220px;
+  }
+
+  .add-row-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: var(--weight-medium);
+    color: var(--text);
+  }
+
+  .add-row-line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+
+  .add-row.is-ask .add-row-line {
+    white-space: normal;
+  }
+
+  .add-row-one {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .add-row.is-dim .add-row-name {
+    color: var(--muted);
+  }
+
+  .add-row .add-act {
+    padding: 0 7px;
+  }
+
+  /* The foot stays at the well's foot while the rows scroll under it. */
+  .add-foot {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 2px 2px 8px;
+    background: var(--add-well);
+  }
+
+  /* A repo's files to tick, in their popover. */
+  .add-pick-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 320px;
+  }
+
+  .add-pick-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 0 8px;
+  }
+
+  .add-pick-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-3);
+  }
+
+  .add-pick-size {
+    flex: none;
+    min-width: 60px;
+    white-space: nowrap;
+    text-align: right;
+    color: var(--muted);
+  }
+
+  /* ── Workflow ───────────────────────────────────────────────────────── */
+  .add-wf-head {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 8px;
+  }
+
+  /* The lines under the well's head and above its foot, 8 in, as the Links
+     tab's between its rows; the rows themselves have none (the Workflow
+     board). */
+  div.add-wf-head::after, .add-wf-rows + .add-foot::before {
+    content: "";
+    position: absolute;
+    right: 8px;
+    left: 8px;
+    height: 1px;
+    background: var(--line-soft);
+  }
+
+  div.add-wf-head::after {
+    bottom: 0;
+  }
+
+  .add-wf-rows + .add-foot::before {
+    top: 0;
+  }
+
+  .add-file-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    height: var(--pill-small-h);
+    padding: 0 6px 0 4px;
+    border-radius: var(--radius-sm);
+    background: var(--ghost-hover);
+    color: var(--text-2);
+  }
+
+  .add-file-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .add-wf-what {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--muted);
+  }
+
+  .add-wf-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .add-wf-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--row-h);
+    padding: 0 6px 0 8px;
+  }
+
+  .add-wf-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid var(--needs-you);
+    border-radius: var(--radius-full);
+  }
+
+  .add-wf-dot.is-here {
+    border-color: var(--done);
+    background: var(--done);
+  }
+
+  .add-wf-dot.is-off {
+    border-color: var(--faint);
+  }
+
+  .add-wf-name {
+    flex: 0 1 250px;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    color: var(--text);
+  }
+
+  .add-wf-row[data-state="here"] .add-wf-name, .add-wf-row[data-state="off"] .add-wf-name {
+    color: var(--text-3);
+  }
+
+  /* Wide enough for the longest kind's name, "Diffusion model", on one
+     line, so no row grows for it. */
+  .add-wf-kind {
+    flex: 0 0 100px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+
+  .add-wf-where {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+
+  .add-wf-word {
+    padding: 0 8px;
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  /* Find online's pages, each to open or to look up. */
+  .add-wf-pages {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .add-wf-page-acts {
+    display: flex;
+    flex: none;
+    gap: 6px;
+  }
+
+  .add-wf-rows + .add-foot {
+    padding-top: 8px;
+  }
+
+  li.add-wf-head {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 4px 8px 0;
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  /* Search: the service and the words on one line, then what was found,
+     each a name over its facts with its two buttons at the end. */
+  .add-search-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .add-search-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .add-search-row {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .add-search-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+  }
+
+  .add-search-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .add-search-hit {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--row-h);
+    padding: 6px 6px 6px 10px;
+  }
+
+  .add-search-words {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  /* The name's line keeps its height with an Adult tag in it, the tag
+     standing out of it, so every row is as tall. */
+  .add-search-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 16px;
+    overflow-x: clip;
+    overflow-y: visible;
+    white-space: nowrap;
+    color: var(--text);
+  }
+
+  .add-search-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .add-search-acts {
+    display: flex;
+    flex: none;
+    gap: 6px;
+  }
+
+  .add-folder-pane {
+    gap: 4px;
+    padding: 12px;
+  }
+
+  /* Before a file or a folder: what the tab does and its button, one 44
+     line 6 inside the well, as the Link tab's field is, its words where
+     the field's start: the three tabs' empty wells are one height, so the
+     box's head stays put as its tab changes. */
+  .add-wf-start, .add-folder-pane.is-start {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .add-wf-start {
+    min-height: var(--row-h);
+    padding: 0 6px 0 10px;
+  }
+
+  /* One line never scrolls: no room kept for a bar, so its button ends
+     where Folder on this PC's does. */
+  .add-wf-pane:has(> .add-wf-start) {
+    padding-right: 6px;
+    scrollbar-gutter: auto;
+  }
+
+  .add-folder-pane.is-start {
+    min-height: calc(var(--row-h) + 12px);
+    padding: 6px 12px 6px 16px;
+  }
+
+  .add-folder-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .add-wf-start .add-hint, .add-folder-pane .add-hint {
+    flex: 1 1 auto;
+    padding: 0;
+  }
+
+  .add-wf-refused {
+    padding: 12px 8px 8px;
+  }
+
+  .add-wf-refused-title {
+    font-weight: var(--weight-medium);
+    color: var(--text-2);
+  }
+
+  .add-wf-refused .add-hint, .add-wf-reading {
+    padding: 4px 0 0;
+  }
+
+  .add-wf-reading {
+    padding: 12px 8px 8px;
+  }
+
+  /* ── Folder on this PC ──────────────────────────────────────────────── */
+  .add-folder-shown {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: 12px;
+  }
+
+  .add-folder-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+  }
+
+  .add-folder-path {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--text-2);
+  }
+
+  /* What a first look found, as facts, then its layout as a tag. */
+  .add-folder-found {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-left: 24px;
+    color: var(--muted);
+  }
+
+  .add-folder-why {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding-left: 24px;
+    color: var(--text-2);
+  }
+
+  .add-folder-why > .state {
+    margin-top: 1px;
+  }
+}

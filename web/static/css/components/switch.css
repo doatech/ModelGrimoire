@@ -1,0 +1,126 @@
+/* Tick boxes, radios and switches (design.md, "Components" and "States";
+   the States board). Each is a real input in a label 24 tall, the target its
+   words and all: a 14 box or radio, a 30 × 18 switch. On is --accent (a
+   switch's track --switch-on); nothing moves but the switch's knob, which
+   slides (motion.css). An edge that is off brightens under the pointer. */
+
+@layer components {
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 24px;
+    min-width: 24px;
+  }
+
+  /* A box with no words of its own (a row's) keeps a 24 target. */
+  .choice-alone {
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex: none;
+  }
+
+  /* A switch alone is wider than 24: its label takes its 30, so it ends
+     where the row's padding does rather than 3 past it. */
+  .choice-alone:has(> .switch) {
+    width: auto;
+  }
+
+  .box, .radio, .switch {
+    appearance: none;
+    flex: none;
+    margin: 0;
+    border: 1px solid var(--edge);
+    background: transparent;
+  }
+
+  .box, .radio {
+    display: inline-grid;
+    place-content: center;
+    width: 14px;
+    height: 14px;
+  }
+
+  .box {
+    border-radius: var(--radius-xs);
+  }
+
+  .box:checked, .box:indeterminate {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  /* The tick and the dash: a mask over --on-main. */
+  .box::after {
+    content: "";
+    width: 12px;
+    height: 12px;
+    background: var(--on-main);
+    opacity: 0;
+    mask: url("../../img/tick.svg") center / contain no-repeat;
+  }
+
+  .box:checked::after {
+    opacity: 1;
+  }
+
+  .box:indeterminate::after {
+    opacity: 1;
+    mask-image: url("../../img/dash.svg");
+  }
+
+  .radio {
+    border-radius: var(--radius-full);
+  }
+
+  .radio:checked {
+    border: 4px solid var(--accent);
+    background: var(--base);
+  }
+
+  .switch {
+    position: relative;
+    width: 30px;
+    height: 18px;
+    min-height: 0;
+    border-radius: var(--radius-full);
+    background: var(--track);
+  }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--radius-full);
+    background: var(--muted);
+  }
+
+  .switch:checked {
+    border-color: var(--switch-on);
+    background: var(--switch-on);
+  }
+
+  .switch:checked::after {
+    background: var(--text);
+    transform: translateX(12px);
+  }
+
+  /* Under the pointer, on the control or its words, an edge that is off
+     brightens to --text-3. */
+  .choice:hover > :is(.box, .radio, .switch):not(:checked, :indeterminate, :disabled) {
+    border-color: var(--text-3);
+  }
+
+  /* Can't change now: the edge and the words faint. */
+  .box:disabled, .radio:disabled, .switch:disabled {
+    border-color: var(--line);
+  }
+
+  .choice:has(> :disabled) {
+    color: var(--faint);
+  }
+}

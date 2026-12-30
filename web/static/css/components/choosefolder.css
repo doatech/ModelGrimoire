@@ -1,0 +1,64 @@
+/* Choose a folder (design.md, "Downloads"; the ChooseFolder board; ui/
+   choosefolder.js): in a 560 dialog, its parts 16 apart, 8 in from the
+   body's 12: three selects side by side under their names, the path in
+   mono after the folder icon, and the box with its words. */
+
+@layer components {
+  .choose {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 4px 8px 8px;
+  }
+
+  .choose-selects {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .choose-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .choose-typed {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .choose-typed > .field {
+    flex: 1 1 auto;
+  }
+
+  .choose-back {
+    margin-top: 4px;
+  }
+
+  .choose-path {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--muted);
+  }
+
+  .choose-path > .icon {
+    flex: none;
+  }
+
+  .choose-path-words {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font: var(--type-mono);
+    letter-spacing: normal;
+    color: var(--text-3);
+  }
+
+  .choose-remember-words {
+    color: var(--text);
+  }
+}

@@ -1,0 +1,223 @@
+/* Group heads and rows (design.md, "The frame", Rows, and "States"; the
+   States board's Rows), every list's. A head is a 36 band on --group-head,
+   round at --radius-md, 8 in from the panel with its words 16 in: a state's
+   shape where the group is a state, its title, its count, and at its right
+   what the group has in common. A row is 44 (36 compact), its fill set in
+   as a head's band is, its words 16 in and its parts 12 apart: a box where rows can be selected, a 28 picture, the
+   name, a line in --muted that takes the room left, then tags, numbers in
+   fixed columns and at most three small buttons, there only under the
+   pointer or with focus inside, in a place kept for them. A list adds its
+   own class for its parts. A head has 1 clear over and under its 36:
+   --group-h is the 38 it takes in a list. On the right the scrollbar's kept
+   room is what sets a band and a fill in from the panel. */
+
+@layer components {
+  .group-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: calc(var(--group-h) - 2px);
+    margin: 1px 0 1px 8px;
+    padding: 0 16px 0 8px;
+    border-radius: var(--radius-md);
+    background: var(--group-head);
+    white-space: nowrap;
+  }
+
+  .group-title {
+    font-weight: var(--weight-medium);
+    color: var(--text-2);
+  }
+
+  .group-count {
+    color: var(--muted);
+  }
+
+  .group-line {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: right;
+    color: var(--muted);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: var(--row-h);
+    margin-left: 8px;
+    padding: 0 16px 0 8px;
+    border-radius: var(--radius-md);
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .row-compact {
+    height: var(--row-compact-h);
+  }
+
+  .row:hover, .row.is-menu {
+    background: var(--hover);
+  }
+
+  .row.is-picked {
+    background: var(--accent-wash-soft);
+  }
+
+  .row[aria-selected="true"] {
+    background: var(--accent-wash);
+  }
+
+  /* Chosen rows that touch are one block: only its outer corners are round. */
+  .vlist-slot:has(> :is(.row[aria-selected="true"], .row.is-picked)) + .vlist-slot > :is(.row[aria-selected="true"], .row.is-picked) {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  .vlist-slot:has(+ .vlist-slot > :is(.row[aria-selected="true"], .row.is-picked)) > :is(.row[aria-selected="true"], .row.is-picked) {
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  /* The ring is inside the row: a list clips what is outside it. */
+  .row:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* A row's box keeps its 24 target, its 14 box drawn 5 in. */
+  .row-box {
+    margin: 0 -5px;
+  }
+
+  .row-name {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: var(--weight-medium);
+  }
+
+  .row-fav {
+    display: flex;
+    flex: none;
+  }
+
+  .row-line {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--muted);
+  }
+
+  /* A line of facts, each words of its own, 12 apart: no dot joins them.
+     Each is cut at its end where the line has no room; an icon before its
+     words (a folder's) says what they are. */
+  .row-facts {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .row-fact {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  /* The first, often why the row is there in a sentence, gives way first:
+     the others (where it is, how far) stay whole up to half the line. */
+  .row-fact + .row-fact {
+    flex-shrink: 0;
+    max-width: 50%;
+  }
+
+  .row-fact > .icon {
+    flex: none;
+  }
+
+  .row-fact-words {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .row-size, .row-date {
+    flex: none;
+    text-align: right;
+    color: var(--muted);
+  }
+
+  .row-size {
+    width: 56px;
+  }
+
+  .row-date {
+    width: 64px;
+  }
+
+  /* The row's buttons hold their place at rest and show under the pointer,
+   with focus in the row or while its menu is open. */
+  .row-buttons {
+    display: flex;
+    gap: 2px;
+    flex: none;
+    margin-right: 4px;
+    visibility: hidden;
+  }
+
+  .row:hover .row-buttons, .row:focus-within .row-buttons, .row.is-menu .row-buttons {
+    visibility: visible;
+  }
+
+  /* Until the first key, a row the app gave focus shows its buttons only
+     under the pointer, as it shows no ring (base.css); one of them with
+     focus keeps them. */
+  :where(.is-keyless) .row:focus:not(:hover, .is-menu) .row-buttons {
+    visibility: hidden;
+  }
+
+  .row-buttons > .icon-button {
+    color: var(--text-3);
+  }
+
+  /* Still being read: the file's name in mono --text-3, a blank picture,
+     and blank bars where what isn't known yet will be. */
+  .row.is-reading .row-name {
+    font: var(--type-mono);
+    letter-spacing: normal;
+    color: var(--text-3);
+  }
+
+  .row-placeholder {
+    flex: none;
+    width: 56px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--track-soft);
+  }
+
+  .row-placeholder-short {
+    width: 44px;
+  }
+
+  /* Dimmed: already here, will stay, can't be added. */
+  .row.is-dimmed .row-name {
+    color: var(--muted);
+  }
+
+  /* A list says when nothing matches, where its rows would be. */
+  .rows-none {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: var(--row-h);
+    padding: 0 16px;
+    color: var(--muted);
+  }
+}

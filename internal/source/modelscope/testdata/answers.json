@@ -1,0 +1,390 @@
+[
+ {
+  "path": "/api/v1/models/Qwen/Tiny-Image",
+  "status": 200,
+  "header": {
+   "Content-Type": "application/json; charset=utf-8",
+   "Server": "nginx/1.24.0"
+  },
+  "body": {
+   "Code": 200,
+   "Data": {
+    "Name": "Tiny-Image",
+    "Path": "Qwen",
+    "ChineseName": "",
+    "Tags": [
+     "chat"
+    ],
+    "Tasks": [
+     {
+      "Name": "text-to-image",
+      "DomainName": "cv",
+      "Id": 22
+     }
+    ],
+    "BaseModel": [
+     "Qwen/Qwen-Image"
+    ],
+    "Libraries": [
+     "safetensors"
+    ],
+    "ModelType": [
+     "qwen2"
+    ],
+    "Downloads": 1017,
+    "LastUpdatedTime": 1740594293,
+    "CreatedBy": "Qwen",
+    "Description": "<p>A small model.</p>",
+    "IsPrivate": false
+   },
+   "Message": "success",
+   "RequestId": "86c99a2e-cdfb-4506-a273-31b45e855b92",
+   "Success": true
+  }
+ },
+ {
+  "path": "/api/v1/models/Qwen/Tiny-Image/repo/files?Revision=master&Recursive=True",
+  "status": 200,
+  "header": {
+   "Content-Type": "application/json; charset=utf-8",
+   "Server": "nginx/1.24.0"
+  },
+  "body": {
+   "Code": 200,
+   "Data": {
+    "Files": [
+     {
+      "CommitMessage": "Upload .gitattributes",
+      "CommittedDate": 1726625619,
+      "CommitterName": "ai-modelscope",
+      "InCheck": false,
+      "IsLFS": false,
+      "Mode": "33188",
+      "Name": ".gitattributes",
+      "Path": ".gitattributes",
+      "Revision": "c11a223cf69225735a47699845dd1ada079559f3",
+      "Sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "Size": 1519,
+      "Type": "blob"
+     },
+     {
+      "CommitMessage": "Upload README.md",
+      "CommittedDate": 1726625619,
+      "CommitterName": "ai-modelscope",
+      "InCheck": false,
+      "IsLFS": false,
+      "Mode": "33188",
+      "Name": "README.md",
+      "Path": "README.md",
+      "Revision": "c11a223cf69225735a47699845dd1ada079559f3",
+      "Sha256": "b19c806a904db6dc878a0462e70b551f6b7ac78dfbb88c2eb966ca2b9109ae15",
+      "Size": 4917,
+      "Type": "blob"
+     },
+     {
+      "CommitMessage": "Upload configuration.json",
+      "CommittedDate": 1726625619,
+      "CommitterName": "ai-modelscope",
+      "InCheck": false,
+      "IsLFS": false,
+      "Mode": "33188",
+      "Name": "configuration.json",
+      "Path": "configuration.json",
+      "Revision": "c11a223cf69225735a47699845dd1ada079559f3",
+      "Sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+      "Size": 2,
+      "Type": "blob"
+     },
+     {
+      "CommitMessage": "Upload qwen_tiny.safetensors",
+      "CommittedDate": 1726625619,
+      "CommitterName": "ai-modelscope",
+      "InCheck": false,
+      "IsLFS": true,
+      "Mode": "33188",
+      "Name": "qwen_tiny.safetensors",
+      "Path": "qwen_tiny.safetensors",
+      "Revision": "c11a223cf69225735a47699845dd1ada079559f3",
+      "Sha256": "{{sha256 qwen_tiny.safetensors}}",
+      "Size": "{{size qwen_tiny.safetensors}}",
+      "Type": "blob"
+     },
+     {
+      "CommitMessage": "",
+      "CommittedDate": 1726625619,
+      "CommitterName": "",
+      "InCheck": false,
+      "IsLFS": false,
+      "Mode": "16384",
+      "Name": "vae",
+      "Path": "vae",
+      "Revision": "",
+      "Sha256": "",
+      "Size": 0,
+      "Type": "tree"
+     },
+     {
+      "CommitMessage": "Upload vae/config.json",
+      "CommittedDate": 1726625619,
+      "CommitterName": "ai-modelscope",
+      "InCheck": false,
+      "IsLFS": false,
+      "Mode": "33188",
+      "Name": "config.json",
+      "Path": "vae/config.json",
+      "Revision": "c11a223cf69225735a47699845dd1ada079559f3",
+      "Sha256": "4c1a4a1d2e0b1f4b8c3e1a5f0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a392817",
+      "Size": 642,
+      "Type": "blob"
+     },
+     {
+      "CommitMessage": "Upload vae/diffusion_pytorch_model.safetensors",
+      "CommittedDate": 1726625619,
+      "CommitterName": "ai-modelscope",
+      "InCheck": false,
+      "IsLFS": true,
+      "Mode": "33188",
+      "Name": "diffusion_pytorch_model.safetensors",
+      "Path": "vae/diffusion_pytorch_model.safetensors",
+      "Revision": "c11a223cf69225735a47699845dd1ada079559f3",
+      "Sha256": "1598f3d24932bcfe6634e8b618ea1e30ab1d57f5aad13a6d2de446d2199f2341",
+      "Size": 254000000,
+      "Type": "blob"
+     }
+    ],
+    "IsVisual": 0,
+    "LatestCommitter": {
+     "CommitterName": "ai-modelscope",
+     "CommittedDate": 1740594287
+    }
+   },
+   "Message": "success",
+   "RequestId": "86c99a2e-cdfb-4506-a273-31b45e855b92",
+   "Success": true
+  }
+ },
+ {
+  "note": "a file that comes from elsewhere",
+  "method": "HEAD",
+  "path": "/api/v1/models/Qwen/Tiny-Image/repo?Revision=master&FilePath=qwen_tiny.safetensors",
+  "status": 302,
+  "header": {
+   "Content-Type": "text/html; charset=utf-8",
+   "Server": "nginx/1.24.0",
+   "Location": "{{cdn qwen_tiny.safetensors}}"
+  }
+ },
+ {
+  "note": "ModelScope serves the bytes itself",
+  "path": "/api/v1/models/Qwen/Tiny-Image/repo?Revision=master&FilePath=configuration.json",
+  "status": 200,
+  "header": {
+   "Content-Type": "text/plain; charset=utf-8",
+   "Server": "nginx/1.24.0",
+   "Accept-Ranges": "bytes"
+  },
+  "body": "{}"
+ },
+ {
+  "method": "HEAD",
+  "path": "/api/v1/models/Qwen/Tiny-Image/repo?Revision=master&FilePath=nope.safetensors",
+  "status": 404,
+  "header": {
+   "Content-Type": "application/json; charset=utf-8",
+   "Server": "nginx/1.24.0"
+  },
+  "body": {
+   "Code": 10990101007,
+   "Message": "获取模型文件失败，文件内容为空",
+   "RequestId": "2c51807e-5db5-45b7-9d03-5cc56b4da6c7",
+   "Success": false
+  }
+ },
+ {
+  "path": "/api/v1/models/org/Tiny-GGUF",
+  "status": 200,
+  "header": {
+   "Content-Type": "application/json; charset=utf-8",
+   "Server": "nginx/1.24.0"
+  },
+  "body": {
+   "Code": 200,
+   "Data": {
+    "Name": "Tiny-GGUF",
+    "Path": "org",
+    "ChineseName": "",
+    "Tags": [
+     "chat"
+    ],
+    "Tasks": [
+     {
+      "Name": "text-generation",
+      "DomainName": "cv",
+      "Id": 22
+     }
+    ],
+    "BaseModel": [
+     "Qwen/Qwen3-0.6B"
+    ],
+    "Libraries": [
+     "safetensors"
+    ],
+    "ModelType": [
+     "qwen2"
+    ],
+    "Downloads": 1017,
+    "LastUpdatedTime": 1740594293,
+    "CreatedBy": "org",
+    "Description": "<p>A small model.</p>",
+    "IsPrivate": false
+   },
+   "Message": "success",
+   "RequestId": "86c99a2e-cdfb-4506-a273-31b45e855b92",
+   "Success": true
+  }
+ },
+ {
+  "path": "/api/v1/models/org/Tiny-GGUF/repo/files?Revision=master&Recursive=True",
+  "status": 200,
+  "header": {
+   "Content-Type": "application/json; charset=utf-8",
+   "Server": "nginx/1.24.0"
+  },
+  "body": {
+   "Code": 200,
+   "Data": {
+    "Files": [
+     {
+      "CommitMessage": "Upload README.md",
+      "CommittedDate": 1726625619,
+      "CommitterName": "ai-modelscope",
+      "InCheck": false,
+      "IsLFS": false,
+      "Mode": "33188",
+      "Name": "README.md",
+      "Path": "README.md",
+      "Revision": "c11a223cf69225735a47699845dd1ada079559f3",
+      "Sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "Size": 120,
+      "Type": "blob"
+     },
+     {
+      "CommitMessage": "Upload Tiny-Q2_K.gguf",
+      "CommittedDate": 1726625619,
+      "CommitterName": "ai-modelscope",
+      "InCheck": false,
+      "IsLFS": true,
+      "Mode": "33188",
+      "Name": "Tiny-Q2_K.gguf",
+      "Path": "Tiny-Q2_K.gguf",
+      "Revision": "c11a223cf69225735a47699845dd1ada079559f3",
+      "Sha256": "26d035ea15c4b0f8e1d2c3b4a59687f0e1d2c3b4a5968778695a4b3c2d1e0f12",
+      "Size": 296238784,
+      "Type": "blob"
+     },
+     {
+      "CommitMessage": "Upload Tiny-Q4_K_M.gguf",
+      "CommittedDate": 1726625619,
+      "CommitterName": "ai-modelscope",
+      "InCheck": false,
+      "IsLFS": true,
+      "Mode": "33188",
+      "Name": "Tiny-Q4_K_M.gguf",
+      "Path": "Tiny-Q4_K_M.gguf",
+      "Revision": "c11a223cf69225735a47699845dd1ada079559f3",
+      "Sha256": "ac2d977120950f8e1d2c3b4a59687f0e1d2c3b4a5968778695a4b3c2d1e0f12",
+      "Size": 396705472,
+      "Type": "blob"
+     },
+     {
+      "CommitMessage": "Upload Tiny-Q8_0.gguf",
+      "CommittedDate": 1726625619,
+      "CommitterName": "ai-modelscope",
+      "InCheck": false,
+      "IsLFS": true,
+      "Mode": "33188",
+      "Name": "Tiny-Q8_0.gguf",
+      "Path": "Tiny-Q8_0.gguf",
+      "Revision": "c11a223cf69225735a47699845dd1ada079559f3",
+      "Sha256": "e150ed544dfeb0f8e1d2c3b4a59687f0e1d2c3b4a5968778695a4b3c2d1e0f12",
+      "Size": 639447744,
+      "Type": "blob"
+     }
+    ],
+    "IsVisual": 0
+   },
+   "Message": "success",
+   "RequestId": "86c99a2e-cdfb-4506-a273-31b45e855b92",
+   "Success": true
+  }
+ },
+ {
+  "path": "/api/v1/models/nobody/missing",
+  "status": 404,
+  "header": {
+   "Content-Type": "application/json; charset=utf-8",
+   "Server": "nginx/1.24.0"
+  },
+  "body": {
+   "Code": 10010205001,
+   "Message": "获取模型失败，信息：record not found",
+   "RequestId": "2c51807e-5db5-45b7-9d03-5cc56b4da6c7",
+   "Success": false
+  }
+ },
+ {
+  "path": "/api/v1/models/org/locked",
+  "status": 200,
+  "header": {
+   "Content-Type": "application/json; charset=utf-8",
+   "Server": "nginx/1.24.0"
+  },
+  "body": {
+   "Code": 200,
+   "Data": {
+    "Name": "locked",
+    "Path": "org",
+    "ChineseName": "",
+    "Tags": [
+     "chat"
+    ],
+    "Tasks": [
+     {
+      "Name": "text-to-image",
+      "DomainName": "cv",
+      "Id": 22
+     }
+    ],
+    "BaseModel": [],
+    "Libraries": [
+     "safetensors"
+    ],
+    "ModelType": [
+     "qwen2"
+    ],
+    "Downloads": 1017,
+    "LastUpdatedTime": 1740594293,
+    "CreatedBy": "org",
+    "Description": "<p>A small model.</p>",
+    "IsPrivate": false
+   },
+   "Message": "success",
+   "RequestId": "86c99a2e-cdfb-4506-a273-31b45e855b92",
+   "Success": true
+  }
+ },
+ {
+  "path": "/api/v1/models/org/locked/repo/files?Revision=master&Recursive=True",
+  "status": 403,
+  "header": {
+   "Content-Type": "application/json; charset=utf-8",
+   "Server": "nginx/1.24.0"
+  },
+  "body": {
+   "Code": 10010205004,
+   "Message": "permission denied",
+   "RequestId": "2c51807e-5db5-45b7-9d03-5cc56b4da6c7",
+   "Success": false
+  }
+ }
+]

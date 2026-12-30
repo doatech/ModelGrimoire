@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(go test *)",
+      "Bash(go vet *)",
+      "Bash(GOOS=windows go vet *)",
+      "Bash(go build *)",
+      "Bash(go run ./cmd/*)",
+      "Bash(gofmt *)",
+      "Bash(staticcheck *)",
+      "Bash(scripts/check.sh)",
+      "Bash(scripts/check.sh *)",
+      "Bash(scripts/seed.sh *)",
+      "Bash(node scripts/*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git switch *)",
+      "Bash(git fetch*)",
+      "Bash(git push)",
+      "Bash(git push -u origin *)",
+      "Bash(gh api -X PUT repos/doatech/ModelGrimoire/pulls/*/merge -f merge_method=rebase)",
+      "Bash(gh api -X PUT repos/doatech/ModelGrimoire/pulls/*/merge -f merge_method=rebase *)"
+    ],
+    "deny": [
+      "Bash(git push * main)",
+      "Bash(git push * main *)",
+      "Bash(git push *:main)",
+      "Bash(git push *:main *)",
+      "Bash(git push --tags*)",
+      "Bash(git push * --tags*)",
+      "Bash(git push * refs/tags/*)",
+      "Bash(git push * tag *)"
+    ]
+  },
+  "attribution": false
+}

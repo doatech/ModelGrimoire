@@ -1,0 +1,2 @@
+go test fuzz v1
+string("https://civitai.com/api/download/models/128713?type=Model&format=SafeTensor&size=pruned&fp=fp16")

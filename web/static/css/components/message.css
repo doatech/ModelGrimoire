@@ -1,0 +1,106 @@
+/* Messages (design.md, "Components"; the Toasts board): at the panel's
+   bottom right, 16 in, 404 wide, newest at the foot, 8 apart, at most
+   three, on --raised. A problem: 12 in, a --needs-you-edge, its shape, the
+   sentence in --text, its buttons under it and a 24 close; it stays until
+   closed. Something finished: at least 44 tall, the sentence in --text-2
+   and one small pill; it leaves by itself. How they arrive and leave is the
+   motion layer's. */
+
+@layer components {
+  /* 16 in from the panel's 1 px edge, as the Toasts board has them. */
+  .messages {
+    position: fixed;
+    right: calc(var(--inset) + 1px + 16px);
+    bottom: calc(var(--inset) + 1px + 16px);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 404px;
+    max-width: calc(100vw - 48px);
+    pointer-events: none;
+  }
+
+  .message {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--row-h);
+    padding: 0 7px 0 11px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    background: var(--raised);
+    box-shadow: var(--shadow-pop);
+    pointer-events: auto;
+  }
+
+  .message-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 6px 0;
+    color: var(--text-2);
+  }
+
+  .message-problem {
+    align-items: flex-start;
+    padding: 11px;
+    border-color: var(--needs-you-edge);
+  }
+
+  .message-problem > .state {
+    margin-top: 1px;
+  }
+
+  .message-problem .message-text {
+    padding: 0;
+    color: var(--text);
+  }
+
+  .message-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .message-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .message-actions:empty {
+    display: none;
+  }
+
+  /* The close sits level with the sentence's first line. */
+  .message-problem > .icon-button {
+    margin: -4px -4px -4px 0;
+  }
+
+  .message.is-leaving {
+    pointer-events: none;
+  }
+
+  /* Left of a right pane while it shows (a model's Details, a download's,
+     the plan), beside the list or out as a sheet over it, so they never
+     cover its foot; the widest pane, and the sheet, are 340. */
+  .frame.has-pane:not(.is-sheet-pane) ~ .messages,
+  .frame.is-sheet-pane:has(.pane.is-out:not([hidden])) ~ .messages {
+    right: calc(var(--inset) + 1px + 340px + 24px);
+    max-width: calc(100vw - 340px - 56px);
+  }
+
+  /* Over the selection bar (44 tall, 20 above the panel's foot), 8 apart,
+     so it never hides what a move or a delete says. */
+  .frame.has-bar ~ .messages {
+    bottom: calc(var(--inset) + 20px + var(--row-h) + 8px);
+  }
+
+  /* Over the add box: its height is said by the box (--add-h), so they
+     sit above it, 8 apart. */
+  .frame.has-add ~ .messages {
+    bottom: calc(var(--inset) + 16px + var(--add-h, 0px) + 8px);
+  }
+}

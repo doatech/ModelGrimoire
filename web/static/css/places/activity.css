@@ -1,0 +1,147 @@
+/* Activity (design.md, "Activity"; the Activity board): the rows under the
+   bar, the running jobs' and the queue's 44 rows with how far in a 112
+   column, their 96 bar and Stop or Show, and the entries' 44 rows: an 8
+   mark, the sentence in --text-2, one small button, and the time in a 48
+   column at the right. Rows end 8 in on the right. */
+
+@layer places {
+  .activity-list {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .activity-row {
+    padding-right: 8px;
+  }
+
+  .activity-job-name {
+    flex: none;
+    max-width: 40%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: var(--weight-medium);
+  }
+
+  .activity-job-line {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--muted);
+  }
+
+  /* How far, in words beside the bar, in a column of its own so the
+     counts line up from row to row. */
+  .activity-amount {
+    flex: none;
+    width: 112px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: right;
+    color: var(--muted);
+  }
+
+  .activity-job > .progress {
+    width: 96px;
+  }
+
+  /* Stop and the queue's Show take one width, so the bars above and below
+     line up. */
+  .activity-job > .button {
+    min-width: 56px;
+  }
+
+  /* A job with no end known shows no bar: its line says where it is. The
+     bar keeps its place, so Stop doesn't move. */
+  .activity-job > .progress.is-unknown {
+    visibility: hidden;
+  }
+
+  /* The entry's mark: an 8 dot in its state's colour, filled where
+     something came of it, a ring where it waits on the person or nothing
+     changed. */
+  .activity-mark {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin: 0 3px;
+    border: 1.5px solid var(--faint);
+    border-radius: var(--radius-full);
+  }
+
+  .activity-mark.is-done {
+    border-color: var(--done);
+    background: var(--done);
+  }
+
+  .activity-mark.is-new {
+    border-color: var(--new);
+    background: var(--new);
+  }
+
+  .activity-mark.is-needs-you {
+    border-color: var(--needs-you);
+  }
+
+  /* A problem: the needs-you shape, as its message has, at 12 in the
+     mark's 14, in --muted, so a failure reads at a glance without taking a
+     waiting download's colour. */
+  .activity-problem {
+    display: flex;
+    flex: none;
+    margin: 0 1px;
+    color: var(--muted);
+  }
+
+  .activity-problem > .state {
+    color: inherit;
+  }
+
+  .activity-text {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-2);
+  }
+
+  .activity-time {
+    flex: none;
+    width: 48px;
+    text-align: right;
+    color: var(--muted);
+  }
+
+  .activity-aside:empty {
+    display: none;
+  }
+
+  .activity-aside {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+  }
+
+  .activity-aside > .rows-none {
+    flex: none;
+  }
+
+  /* A problem's details: what each fact is, then the fact, 8 in as a
+     dialog's rows are, so they line up with its line. */
+  .activity-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 16px;
+    margin: 0;
+    padding: 4px 8px;
+  }
+
+  .activity-facts dt {
+    color: var(--muted);
+  }
+
+  .activity-facts dd {
+    margin: 0;
+    color: var(--text-3);
+  }
+}

@@ -1,0 +1,68 @@
+name: Budgets
+
+# Every budget in docs/performance.md, measured on GitHub's Linux and Windows
+# runners ("Measuring"): 20,000 and 50,000 generated models, scanned, and the
+# release build of the app over them; the benchmarks; a download from
+# Hugging Face's CDN; the release build's exe and zip. They take tens of
+# minutes, so they run by hand ("Run workflow"), not on every push.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "The tests to run (go test -run), to measure a few again"
+        default: "Budget$"
+      packages:
+        description: "Their packages"
+        default: "./..."
+      count:
+        description: "How many times each runs (go test -count)"
+        default: "1"
+
+permissions:
+  contents: read
+
+env:
+  # A public file of 4.3 GB; its redirect says its size and SHA256.
+  MG_CDN_URL: https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors
+
+jobs:
+  budgets:
+    name: ${{ matrix.os }} · budgets
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 300
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: The runner
+        run: |
+          go version
+          if [ "$RUNNER_OS" = Windows ]; then
+            pwsh -NoProfile -Command "Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors | Format-List; '{0:N1} GB of memory' -f ((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB)"
+          else
+            lscpu | grep -E 'Model name|^CPU\(s\)|sha_ni' | cut -c1-120; free -g | head -2
+          fi
+      - name: The release build, its exe and zip
+        run: |
+          go run ./cmd/release build -version v0.0.0 -o release
+          ls -l release release/build
+      - name: Benchmarks
+        run: go test -count=1 -run '^$' -bench . ./internal/classify ./internal/transfer ./internal/hashing ./internal/comfy ./internal/testserver
+      # One package at a time (-p 1): each budget is timed with nothing else
+      # running, the download from the CDN included.
+      - name: Budgets, logged
+        env:
+          RUN: ${{ inputs.run }}
+          PACKAGES: ${{ inputs.packages }}
+          COUNT: ${{ inputs.count }}
+        run: MG_BUDGETS=1 MG_LARGE=1 go test -p 1 -count="$COUNT" -timeout 150m -run "$RUN" -v $PACKAGES

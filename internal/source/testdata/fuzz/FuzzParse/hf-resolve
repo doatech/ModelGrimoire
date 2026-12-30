@@ -1,0 +1,2 @@
+go test fuzz v1
+string("https://hf.co/org/name/resolve/v1/model.gguf?download=true")

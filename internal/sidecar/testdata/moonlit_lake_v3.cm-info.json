@@ -1,0 +1,38 @@
+{
+  "ModelId": 5000,
+  "ModelName": "Moonlit Lake",
+  "ModelDescription": "<p>Calm water at night.</p>",
+  "Nsfw": false,
+  "Tags": [
+    "landscape",
+    "night"
+  ],
+  "ModelType": "LORA",
+  "VersionId": 555,
+  "VersionName": "v3.0",
+  "VersionDescription": "<p>Version 3: sharper reflections.</p>",
+  "BaseModel": "SDXL 1.0",
+  "FileMetadata": {
+    "Fp": "fp16",
+    "Size": "full",
+    "Format": "SafeTensor"
+  },
+  "ImportedAt": "2026-10-20T09:15:02.1234567+02:00",
+  "Hashes": {
+    "SHA256": "9F2C41E0B5A8F3D1C6E7A2B4D9F0E1C3A5B7D9E1F3A5C7E9B1D3F5A7C9E1B3D5",
+    "CRC32": "1D2E3F40",
+    "BLAKE3": "0A1B2C3D4E5F60718293A4B5C6D7E8F90A1B2C3D4E5F60718293A4B5C6D7E8F9"
+  },
+  "TrainedWords": [
+    "moonlit lake",
+    "night sky"
+  ],
+  "Stats": {
+    "Rating": 4.9,
+    "RatingCount": 12,
+    "FavoriteCount": 30,
+    "CommentCount": 2,
+    "DownloadCount": 1500
+  },
+  "ThumbnailImageUrl": null
+}

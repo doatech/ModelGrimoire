@@ -1,0 +1,3 @@
+v1-5-pruned-emaonly-fp16.safetensors | checkpoint | here | checkpoints/SD15/v1-5-pruned-emaonly-fp16.safetensors
+control_v11p_sd15_canny_fp16.safetensors | controlnet | here | controlnet/control_v11p_sd15_canny_fp16.safetensors
+easynegative | embedding | here | embeddings/easynegative.safetensors

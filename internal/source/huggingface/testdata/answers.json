@@ -1,0 +1,1088 @@
+[
+ {
+  "note": "hf_good is a token Hugging Face knows; any other is not",
+  "path": "/api/whoami-v2",
+  "token": "hf_good",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": {
+   "type": "user",
+   "id": "6447c0f5c2b5e9a8f0a1b2c3",
+   "name": "someone",
+   "auth": {
+    "type": "access_token"
+   }
+  }
+ },
+ {
+  "path": "/api/whoami-v2",
+  "status": 401,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300",
+   "X-Error-Message": "Invalid username or password."
+  },
+  "body": {
+   "error": "Invalid username or password."
+  }
+ },
+ {
+  "path": "/api/models/moonlit/lake-lora/revision/main",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": {
+   "_id": "66eaebb25fcdca258b9576cb",
+   "id": "moonlit/lake-lora",
+   "author": "moonlit",
+   "sha": "1965e17d2e745fcbf8f4004bdbdf603421ef37a8",
+   "lastModified": "2026-08-22T10:19:23.000Z",
+   "private": false,
+   "gated": false,
+   "disabled": false,
+   "pipeline_tag": "text-to-image",
+   "library_name": "diffusers",
+   "tags": [
+    "diffusers",
+    "lora",
+    "text-to-image",
+    "base_model:stabilityai/stable-diffusion-xl-base-1.0",
+    "region:us"
+   ],
+   "downloads": 1234,
+   "likes": 56,
+   "cardData": {
+    "license": "other",
+    "language": [
+     "en"
+    ],
+    "pipeline_tag": "text-to-image",
+    "tags": [
+     "lora",
+     "sdxl"
+    ],
+    "base_model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "instance_prompt": "moonlit lake"
+   },
+   "createdAt": "2026-08-20T09:00:00.000Z",
+   "usedStorage": 1234567
+  }
+ },
+ {
+  "path": "/api/models/moonlit/lake-lora/revision/refs%2Fpr%2F3",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": {
+   "_id": "66eaebb25fcdca258b9576cb",
+   "id": "moonlit/lake-lora",
+   "author": "moonlit",
+   "sha": "3a7f0c2e9b1d4f6a8c0e2b4d6f8a1c3e5b7d9f0a",
+   "lastModified": "2026-08-22T10:19:23.000Z",
+   "private": false,
+   "gated": false,
+   "disabled": false,
+   "pipeline_tag": "text-to-image",
+   "library_name": "diffusers",
+   "tags": [
+    "diffusers",
+    "lora",
+    "text-to-image",
+    "base_model:stabilityai/stable-diffusion-xl-base-1.0",
+    "region:us"
+   ],
+   "downloads": 1234,
+   "likes": 56,
+   "cardData": {
+    "license": "other",
+    "language": [
+     "en"
+    ],
+    "pipeline_tag": "text-to-image",
+    "tags": [
+     "lora",
+     "sdxl"
+    ],
+    "base_model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "instance_prompt": "moonlit lake"
+   },
+   "createdAt": "2026-08-20T09:00:00.000Z",
+   "usedStorage": 1234567
+  }
+ },
+ {
+  "path": "/api/models/moonlit/lake-lora/tree/main?recursive=true&expand=true",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": [
+   {
+    "type": "file",
+    "oid": "602b71f15d40ed68c5f96330e3f3175a76a32126",
+    "size": 1519,
+    "path": ".gitattributes",
+    "lastCommit": {
+     "id": "909a290700bd99135e67c64eefc166960b67cfd2",
+     "title": "Add .gitattributes",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   },
+   {
+    "type": "file",
+    "oid": "602b71f15d40ed68c5f96330e3f3175a76a32126",
+    "size": 4917,
+    "path": "README.md",
+    "lastCommit": {
+     "id": "909a290700bd99135e67c64eefc166960b67cfd2",
+     "title": "Add README.md",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   },
+   {
+    "type": "file",
+    "oid": "741986b58f10d46bb8c2e664da2be9f5aad7f9ea",
+    "size": "{{size moonlit_lake.safetensors}}",
+    "lfs": {
+     "oid": "{{sha256 moonlit_lake.safetensors}}",
+     "size": "{{size moonlit_lake.safetensors}}",
+     "pointerSize": 134
+    },
+    "xetHash": "92939a77605871183fdf47c050d8604d430008e357fde3d9f77f192ac8d88730",
+    "path": "moonlit_lake.safetensors",
+    "lastCommit": {
+     "id": "1965e17d2e745fcbf8f4004bdbdf603421ef37a8",
+     "title": "Upload moonlit_lake.safetensors",
+     "date": "2026-08-22T10:19:23.000Z"
+    }
+   },
+   {
+    "type": "directory",
+    "oid": "d03ec5ec179df58241d27d55f92a674f5f44197f",
+    "size": 0,
+    "path": "samples"
+   },
+   {
+    "type": "file",
+    "oid": "741986b58f10d46bb8c2e664da2be9f5aad7f9ea",
+    "size": 412345,
+    "lfs": {
+     "oid": "c966da3b74697803352ca7c6f2f220e7090a557b619de9da0c6b34d89f7825c1",
+     "size": 412345,
+     "pointerSize": 134
+    },
+    "path": "samples/lake.png",
+    "lastCommit": {
+     "id": "8faa6d763a6a25173e350c521ce453cea01bb30d",
+     "title": "Upload samples/lake.png",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   }
+  ]
+ },
+ {
+  "method": "HEAD",
+  "path": "/moonlit/lake-lora/resolve/main/moonlit_lake.safetensors",
+  "status": 302,
+  "header": {
+   "RateLimit": "\"resolvers\";r=2900;t=60",
+   "RateLimit-Policy": "\"fixed window\";\"resolvers\";q=3000;w=300",
+   "Location": "{{cdn moonlit_lake.safetensors}}",
+   "X-Linked-Size": "{{size moonlit_lake.safetensors}}",
+   "X-Linked-Etag": "\"{{sha256 moonlit_lake.safetensors}}\"",
+   "X-Repo-Commit": "1965e17d2e745fcbf8f4004bdbdf603421ef37a8",
+   "Accept-Ranges": "bytes",
+   "Content-Type": "text/plain; charset=utf-8"
+  }
+ },
+ {
+  "note": "at the commit main was at, as a queued download asks for it",
+  "method": "HEAD",
+  "path": "/moonlit/lake-lora/resolve/1965e17d2e745fcbf8f4004bdbdf603421ef37a8/moonlit_lake.safetensors",
+  "status": 302,
+  "header": {
+   "RateLimit": "\"resolvers\";r=2900;t=60",
+   "RateLimit-Policy": "\"fixed window\";\"resolvers\";q=3000;w=300",
+   "Location": "{{cdn moonlit_lake.safetensors}}",
+   "X-Linked-Size": "{{size moonlit_lake.safetensors}}",
+   "X-Linked-Etag": "\"{{sha256 moonlit_lake.safetensors}}\"",
+   "X-Repo-Commit": "1965e17d2e745fcbf8f4004bdbdf603421ef37a8",
+   "Accept-Ranges": "bytes",
+   "Content-Type": "text/plain; charset=utf-8"
+  }
+ },
+ {
+  "method": "HEAD",
+  "path": "/moonlit/lake-lora/resolve/refs%2Fpr%2F3/moonlit_lake.safetensors",
+  "status": 302,
+  "header": {
+   "RateLimit": "\"resolvers\";r=2900;t=60",
+   "RateLimit-Policy": "\"fixed window\";\"resolvers\";q=3000;w=300",
+   "Location": "{{cdn moonlit_lake.safetensors}}",
+   "X-Linked-Size": "{{size moonlit_lake.safetensors}}",
+   "X-Linked-Etag": "\"{{sha256 moonlit_lake.safetensors}}\"",
+   "X-Repo-Commit": "1965e17d2e745fcbf8f4004bdbdf603421ef37a8",
+   "Accept-Ranges": "bytes",
+   "Content-Type": "text/plain; charset=utf-8"
+  }
+ },
+ {
+  "note": "a small file: Hugging Face serves it itself, after a redirect on its own host",
+  "method": "HEAD",
+  "path": "/moonlit/lake-lora/resolve/main/README.md",
+  "status": 307,
+  "header": {
+   "RateLimit": "\"resolvers\";r=2900;t=60",
+   "RateLimit-Policy": "\"fixed window\";\"resolvers\";q=3000;w=300",
+   "Location": "/api/resolve-cache/models/moonlit/lake-lora/1965e17d2e745fcbf8f4004bdbdf603421ef37a8/README.md?etag=%2210c66461e4c109db5a2196bff4bb59be30396ed8%22",
+   "X-Linked-Size": "4917",
+   "X-Linked-Etag": "\"10c66461e4c109db5a2196bff4bb59be30396ed8\"",
+   "X-Repo-Commit": "1965e17d2e745fcbf8f4004bdbdf603421ef37a8"
+  }
+ },
+ {
+  "note": "at the commit main was at, as a queued download asks for it",
+  "method": "HEAD",
+  "path": "/moonlit/lake-lora/resolve/1965e17d2e745fcbf8f4004bdbdf603421ef37a8/README.md",
+  "status": 307,
+  "header": {
+   "RateLimit": "\"resolvers\";r=2900;t=60",
+   "RateLimit-Policy": "\"fixed window\";\"resolvers\";q=3000;w=300",
+   "Location": "/api/resolve-cache/models/moonlit/lake-lora/1965e17d2e745fcbf8f4004bdbdf603421ef37a8/README.md?etag=%2210c66461e4c109db5a2196bff4bb59be30396ed8%22",
+   "X-Linked-Size": "4917",
+   "X-Linked-Etag": "\"10c66461e4c109db5a2196bff4bb59be30396ed8\"",
+   "X-Repo-Commit": "1965e17d2e745fcbf8f4004bdbdf603421ef37a8"
+  }
+ },
+ {
+  "method": "HEAD",
+  "path": "/api/resolve-cache/models/moonlit/lake-lora/1965e17d2e745fcbf8f4004bdbdf603421ef37a8/README.md?etag=%2210c66461e4c109db5a2196bff4bb59be30396ed8%22",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"resolvers\";r=2900;t=60",
+   "RateLimit-Policy": "\"fixed window\";\"resolvers\";q=3000;w=300",
+   "ETag": "\"10c66461e4c109db5a2196bff4bb59be30396ed8\"",
+   "Accept-Ranges": "bytes",
+   "Content-Type": "text/plain; charset=utf-8"
+  },
+  "body": "# Moonlit lake\n\nA LoRA for moonlit lakes.\n"
+ },
+ {
+  "method": "HEAD",
+  "path": "/moonlit/lake-lora/resolve/main/nope.safetensors",
+  "status": 404,
+  "header": {
+   "RateLimit": "\"resolvers\";r=2900;t=60",
+   "RateLimit-Policy": "\"fixed window\";\"resolvers\";q=3000;w=300",
+   "X-Error-Code": "EntryNotFound",
+   "X-Error-Message": "Entry not found"
+  }
+ },
+ {
+  "note": "at the commit main was at, as a queued download asks for it",
+  "method": "HEAD",
+  "path": "/moonlit/lake-lora/resolve/1965e17d2e745fcbf8f4004bdbdf603421ef37a8/nope.safetensors",
+  "status": 404,
+  "header": {
+   "RateLimit": "\"resolvers\";r=2900;t=60",
+   "RateLimit-Policy": "\"fixed window\";\"resolvers\";q=3000;w=300",
+   "X-Error-Code": "EntryNotFound",
+   "X-Error-Message": "Entry not found"
+  }
+ },
+ {
+  "path": "/api/models/moonlit/lake-lora/revision/v9",
+  "status": 404,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300",
+   "X-Error-Code": "RevisionNotFound",
+   "X-Error-Message": "Invalid rev id: v9"
+  },
+  "body": {
+   "error": "Invalid rev id: v9"
+  }
+ },
+ {
+  "path": "/api/models/unsloth/Tiny-GGUF/revision/main",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": {
+   "_id": "66eaebb25fcdca258b9576cb",
+   "id": "unsloth/Tiny-GGUF",
+   "author": "unsloth",
+   "sha": "8ce6aa4a1d2e0b1f4b8c3e1a5f0e9d8c7b6a5f4e",
+   "lastModified": "2026-08-22T10:19:23.000Z",
+   "private": false,
+   "gated": false,
+   "disabled": false,
+   "pipeline_tag": "text-generation",
+   "library_name": "diffusers",
+   "tags": [
+    "gguf",
+    "qwen3",
+    "text-generation",
+    "base_model:Qwen/Qwen3-0.6B"
+   ],
+   "downloads": 1234,
+   "likes": 56,
+   "cardData": {
+    "base_model": [
+     "Qwen/Qwen3-0.6B"
+    ],
+    "library_name": "transformers",
+    "license": "apache-2.0"
+   },
+   "createdAt": "2026-08-20T09:00:00.000Z",
+   "usedStorage": 1234567
+  }
+ },
+ {
+  "note": "page 1 of 2",
+  "path": "/api/models/unsloth/Tiny-GGUF/tree/main?recursive=true&expand=true",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300",
+   "Link": "<{{service}}/api/models/unsloth/Tiny-GGUF/tree/main?recursive=true&expand=true&cursor=ZXlKbWFXeGxYMjVoYldVaU9q>; rel=\"next\""
+  },
+  "body": [
+   {
+    "type": "file",
+    "oid": "602b71f15d40ed68c5f96330e3f3175a76a32126",
+    "size": 3135,
+    "path": ".gitattributes",
+    "lastCommit": {
+     "id": "909a290700bd99135e67c64eefc166960b67cfd2",
+     "title": "Add .gitattributes",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   },
+   {
+    "type": "file",
+    "oid": "602b71f15d40ed68c5f96330e3f3175a76a32126",
+    "size": 17082,
+    "path": "README.md",
+    "lastCommit": {
+     "id": "909a290700bd99135e67c64eefc166960b67cfd2",
+     "title": "Add README.md",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   },
+   {
+    "type": "file",
+    "oid": "741986b58f10d46bb8c2e664da2be9f5aad7f9ea",
+    "size": 1198182848,
+    "lfs": {
+     "oid": "f9c9f1d3c1e2a5b0f8e1d2c3b4a59687f0e1d2c3b4a5968778695a4b3c2d1e0f",
+     "size": 1198182848,
+     "pointerSize": 134
+    },
+    "path": "Tiny-BF16.gguf",
+    "lastCommit": {
+     "id": "8faa6d763a6a25173e350c521ce453cea01bb30d",
+     "title": "Upload Tiny-BF16.gguf",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   },
+   {
+    "type": "file",
+    "oid": "741986b58f10d46bb8c2e664da2be9f5aad7f9ea",
+    "size": 296238784,
+    "lfs": {
+     "oid": "26d035ea15c4b0f8e1d2c3b4a59687f0e1d2c3b4a5968778695a4b3c2d1e0f12",
+     "size": 296238784,
+     "pointerSize": 134
+    },
+    "path": "Tiny-Q2_K.gguf",
+    "lastCommit": {
+     "id": "8faa6d763a6a25173e350c521ce453cea01bb30d",
+     "title": "Upload Tiny-Q2_K.gguf",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   },
+   {
+    "type": "file",
+    "oid": "741986b58f10d46bb8c2e664da2be9f5aad7f9ea",
+    "size": 347127488,
+    "lfs": {
+     "oid": "30bb9f9222cfb0f8e1d2c3b4a59687f0e1d2c3b4a5968778695a4b3c2d1e0f12",
+     "size": 347127488,
+     "pointerSize": 134
+    },
+    "path": "Tiny-Q3_K_M.gguf",
+    "lastCommit": {
+     "id": "8faa6d763a6a25173e350c521ce453cea01bb30d",
+     "title": "Upload Tiny-Q3_K_M.gguf",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   }
+  ]
+ },
+ {
+  "note": "page 2 of 2",
+  "path": "/api/models/unsloth/Tiny-GGUF/tree/main?recursive=true&expand=true&cursor=ZXlKbWFXeGxYMjVoYldVaU9q",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": [
+   {
+    "type": "file",
+    "oid": "741986b58f10d46bb8c2e664da2be9f5aad7f9ea",
+    "size": "{{size tiny-Q4_K_M.gguf}}",
+    "lfs": {
+     "oid": "{{sha256 tiny-Q4_K_M.gguf}}",
+     "size": "{{size tiny-Q4_K_M.gguf}}",
+     "pointerSize": 134
+    },
+    "xetHash": "92939a77605871183fdf47c050d8604d430008e357fde3d9f77f192ac8d88730",
+    "path": "Tiny-Q4_K_M.gguf",
+    "lastCommit": {
+     "id": "1965e17d2e745fcbf8f4004bdbdf603421ef37a8",
+     "title": "Upload Tiny-Q4_K_M.gguf",
+     "date": "2026-08-22T10:19:23.000Z"
+    }
+   },
+   {
+    "type": "file",
+    "oid": "741986b58f10d46bb8c2e664da2be9f5aad7f9ea",
+    "size": 383270592,
+    "lfs": {
+     "oid": "3e5495288a45b0f8e1d2c3b4a59687f0e1d2c3b4a5968778695a4b3c2d1e0f12",
+     "size": 383270592,
+     "pointerSize": 134
+    },
+    "path": "Tiny-Q4_K_S.gguf",
+    "lastCommit": {
+     "id": "8faa6d763a6a25173e350c521ce453cea01bb30d",
+     "title": "Upload Tiny-Q4_K_S.gguf",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   },
+   {
+    "type": "file",
+    "oid": "741986b58f10d46bb8c2e664da2be9f5aad7f9ea",
+    "size": 639447744,
+    "lfs": {
+     "oid": "e150ed544dfeb0f8e1d2c3b4a59687f0e1d2c3b4a5968778695a4b3c2d1e0f12",
+     "size": 639447744,
+     "pointerSize": 134
+    },
+    "path": "Tiny-Q8_0.gguf",
+    "lastCommit": {
+     "id": "8faa6d763a6a25173e350c521ce453cea01bb30d",
+     "title": "Upload Tiny-Q8_0.gguf",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   },
+   {
+    "type": "file",
+    "oid": "741986b58f10d46bb8c2e664da2be9f5aad7f9ea",
+    "size": 189000000,
+    "lfs": {
+     "oid": "7b3e7f1ba1b7b0f8e1d2c3b4a59687f0e1d2c3b4a5968778695a4b3c2d1e0f12",
+     "size": 189000000,
+     "pointerSize": 134
+    },
+    "path": "mmproj-F16.gguf",
+    "lastCommit": {
+     "id": "8faa6d763a6a25173e350c521ce453cea01bb30d",
+     "title": "Upload mmproj-F16.gguf",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   },
+   {
+    "type": "file",
+    "oid": "602b71f15d40ed68c5f96330e3f3175a76a32126",
+    "size": 752,
+    "path": "config.json",
+    "lastCommit": {
+     "id": "909a290700bd99135e67c64eefc166960b67cfd2",
+     "title": "Add config.json",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   }
+  ]
+ },
+ {
+  "method": "HEAD",
+  "path": "/unsloth/Tiny-GGUF/resolve/main/Tiny-Q4_K_M.gguf",
+  "status": 302,
+  "header": {
+   "RateLimit": "\"resolvers\";r=2900;t=60",
+   "RateLimit-Policy": "\"fixed window\";\"resolvers\";q=3000;w=300",
+   "Location": "{{cdn tiny-Q4_K_M.gguf}}",
+   "X-Linked-Size": "{{size tiny-Q4_K_M.gguf}}",
+   "X-Linked-Etag": "\"{{sha256 tiny-Q4_K_M.gguf}}\"",
+   "X-Repo-Commit": "8ce6aa4a1d2e0b1f4b8c3e1a5f0e9d8c7b6a5f4e",
+   "Accept-Ranges": "bytes",
+   "Content-Type": "text/plain; charset=utf-8"
+  }
+ },
+ {
+  "note": "at the commit main was at, as a queued download asks for it",
+  "method": "HEAD",
+  "path": "/unsloth/Tiny-GGUF/resolve/8ce6aa4a1d2e0b1f4b8c3e1a5f0e9d8c7b6a5f4e/Tiny-Q4_K_M.gguf",
+  "status": 302,
+  "header": {
+   "RateLimit": "\"resolvers\";r=2900;t=60",
+   "RateLimit-Policy": "\"fixed window\";\"resolvers\";q=3000;w=300",
+   "Location": "{{cdn tiny-Q4_K_M.gguf}}",
+   "X-Linked-Size": "{{size tiny-Q4_K_M.gguf}}",
+   "X-Linked-Etag": "\"{{sha256 tiny-Q4_K_M.gguf}}\"",
+   "X-Repo-Commit": "8ce6aa4a1d2e0b1f4b8c3e1a5f0e9d8c7b6a5f4e",
+   "Accept-Ranges": "bytes",
+   "Content-Type": "text/plain; charset=utf-8"
+  }
+ },
+ {
+  "path": "/api/models/org/wanders/revision/main",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": {
+   "_id": "66eaebb25fcdca258b9576cb",
+   "id": "org/wanders",
+   "author": "org",
+   "sha": "aaaa5e17d2e745fcbf8f4004bdbdf603421ef37a",
+   "lastModified": "2026-08-22T10:19:23.000Z",
+   "private": false,
+   "gated": false,
+   "disabled": false,
+   "pipeline_tag": "text-to-image",
+   "library_name": "diffusers",
+   "tags": [],
+   "downloads": 1234,
+   "likes": 56,
+   "cardData": {},
+   "createdAt": "2026-08-20T09:00:00.000Z",
+   "usedStorage": 1234567
+  }
+ },
+ {
+  "path": "/api/models/org/wanders/tree/main?recursive=true&expand=true",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300",
+   "Link": "<https://elsewhere.example/api/models/org/wanders/tree/main?cursor=x>; rel=\"next\""
+  },
+  "body": [
+   {
+    "type": "file",
+    "oid": "602b71f15d40ed68c5f96330e3f3175a76a32126",
+    "size": 10,
+    "path": "README.md",
+    "lastCommit": {
+     "id": "909a290700bd99135e67c64eefc166960b67cfd2",
+     "title": "Add README.md",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   }
+  ]
+ },
+ {
+  "path": "/api/models/org/sdxl/revision/main",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": {
+   "_id": "66eaebb25fcdca258b9576cb",
+   "id": "org/sdxl",
+   "author": "org",
+   "sha": "bbbb5e17d2e745fcbf8f4004bdbdf603421ef37a",
+   "lastModified": "2026-08-22T10:19:23.000Z",
+   "private": false,
+   "gated": false,
+   "disabled": false,
+   "pipeline_tag": "text-to-image",
+   "library_name": "diffusers",
+   "tags": [
+    "diffusers"
+   ],
+   "downloads": 1234,
+   "likes": 56,
+   "cardData": {
+    "license": "openrail++"
+   },
+   "createdAt": "2026-08-20T09:00:00.000Z",
+   "usedStorage": 1234567
+  }
+ },
+ {
+  "path": "/api/models/org/sdxl/tree/main?recursive=true&expand=true",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": [
+   {
+    "type": "file",
+    "oid": "602b71f15d40ed68c5f96330e3f3175a76a32126",
+    "size": 1519,
+    "path": ".gitattributes",
+    "lastCommit": {
+     "id": "909a290700bd99135e67c64eefc166960b67cfd2",
+     "title": "Add .gitattributes",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   },
+   {
+    "type": "file",
+    "oid": "602b71f15d40ed68c5f96330e3f3175a76a32126",
+    "size": 609,
+    "path": "model_index.json",
+    "lastCommit": {
+     "id": "909a290700bd99135e67c64eefc166960b67cfd2",
+     "title": "Add model_index.json",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   },
+   {
+    "type": "file",
+    "oid": "741986b58f10d46bb8c2e664da2be9f5aad7f9ea",
+    "size": 6938078334,
+    "lfs": {
+     "oid": "31e35c80fc4829d14f90153f4c74cd59c90b779f6afe05a74cd6120b893f7e5b",
+     "size": 6938078334,
+     "pointerSize": 134
+    },
+    "path": "sd_xl_base_1.0.safetensors",
+    "lastCommit": {
+     "id": "8faa6d763a6a25173e350c521ce453cea01bb30d",
+     "title": "Upload sd_xl_base_1.0.safetensors",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   },
+   {
+    "type": "file",
+    "oid": "741986b58f10d46bb8c2e664da2be9f5aad7f9ea",
+    "size": 6938078334,
+    "lfs": {
+     "oid": "e6bb9ea85bbf7bf6478a7c6d18b71246f22e95d41bcdd80ed40aa212c33cfeff",
+     "size": 6938078334,
+     "pointerSize": 134
+    },
+    "path": "sd_xl_base_1.0_0.9vae.safetensors",
+    "lastCommit": {
+     "id": "8faa6d763a6a25173e350c521ce453cea01bb30d",
+     "title": "Upload sd_xl_base_1.0_0.9vae.safetensors",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   },
+   {
+    "type": "directory",
+    "oid": "d03ec5ec179df58241d27d55f92a674f5f44197f",
+    "size": 0,
+    "path": "vae"
+   },
+   {
+    "type": "file",
+    "oid": "602b71f15d40ed68c5f96330e3f3175a76a32126",
+    "size": 642,
+    "path": "vae/config.json",
+    "lastCommit": {
+     "id": "909a290700bd99135e67c64eefc166960b67cfd2",
+     "title": "Add vae/config.json",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   },
+   {
+    "type": "file",
+    "oid": "741986b58f10d46bb8c2e664da2be9f5aad7f9ea",
+    "size": 334643268,
+    "lfs": {
+     "oid": "1598f3d24932bcfe6634e8b618ea1e30ab1d57f5aad13a6d2de446d2199f2341",
+     "size": 334643268,
+     "pointerSize": 134
+    },
+    "path": "vae/diffusion_pytorch_model.safetensors",
+    "lastCommit": {
+     "id": "8faa6d763a6a25173e350c521ce453cea01bb30d",
+     "title": "Upload vae/diffusion_pytorch_model.safetensors",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   }
+  ]
+ },
+ {
+  "path": "/api/models/org/sdxl/tree/main/vae?recursive=true&expand=true",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": [
+   {
+    "type": "file",
+    "oid": "602b71f15d40ed68c5f96330e3f3175a76a32126",
+    "size": 642,
+    "path": "vae/config.json",
+    "lastCommit": {
+     "id": "909a290700bd99135e67c64eefc166960b67cfd2",
+     "title": "Add vae/config.json",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   },
+   {
+    "type": "file",
+    "oid": "741986b58f10d46bb8c2e664da2be9f5aad7f9ea",
+    "size": 334643268,
+    "lfs": {
+     "oid": "1598f3d24932bcfe6634e8b618ea1e30ab1d57f5aad13a6d2de446d2199f2341",
+     "size": 334643268,
+     "pointerSize": 134
+    },
+    "path": "vae/diffusion_pytorch_model.safetensors",
+    "lastCommit": {
+     "id": "8faa6d763a6a25173e350c521ce453cea01bb30d",
+     "title": "Upload vae/diffusion_pytorch_model.safetensors",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   }
+  ]
+ },
+ {
+  "path": "/api/datasets/org/data/revision/main",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": {
+   "_id": "66eaebb25fcdca258b9576cb",
+   "id": "org/data",
+   "author": "org",
+   "sha": "cccc5e17d2e745fcbf8f4004bdbdf603421ef37a",
+   "lastModified": "2026-08-22T10:19:23.000Z",
+   "private": false,
+   "gated": false,
+   "disabled": false,
+   "pipeline_tag": "text-to-image",
+   "library_name": "diffusers",
+   "tags": [
+    "size_categories:n<1K"
+   ],
+   "downloads": 1234,
+   "likes": 56,
+   "cardData": {},
+   "createdAt": "2026-08-20T09:00:00.000Z",
+   "usedStorage": 1234567
+  }
+ },
+ {
+  "path": "/api/datasets/org/data/tree/main?recursive=true&expand=true",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": [
+   {
+    "type": "file",
+    "oid": "602b71f15d40ed68c5f96330e3f3175a76a32126",
+    "size": 120,
+    "path": "README.md",
+    "lastCommit": {
+     "id": "909a290700bd99135e67c64eefc166960b67cfd2",
+     "title": "Add README.md",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   },
+   {
+    "type": "file",
+    "oid": "741986b58f10d46bb8c2e664da2be9f5aad7f9ea",
+    "size": 1048576,
+    "lfs": {
+     "oid": "4c1a4a1d2e0b1f4b8c3e1a5f0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a392817",
+     "size": 1048576,
+     "pointerSize": 134
+    },
+    "path": "data/train.parquet",
+    "lastCommit": {
+     "id": "8faa6d763a6a25173e350c521ce453cea01bb30d",
+     "title": "Upload data/train.parquet",
+     "date": "2026-08-01T00:00:00.000Z"
+    }
+   }
+  ]
+ },
+ {
+  "path": "/api/spaces/org/app/revision/main",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": {
+   "_id": "66eaebb25fcdca258b9576cb",
+   "id": "org/app",
+   "author": "org",
+   "sha": "dddd5e17d2e745fcbf8f4004bdbdf603421ef37a",
+   "lastModified": "2026-08-22T10:19:23.000Z",
+   "private": false,
+   "gated": false,
+   "disabled": false,
+   "pipeline_tag": "text-to-image",
+   "library_name": "diffusers",
+   "tags": [
+    "gradio"
+   ],
+   "downloads": 1234,
+   "likes": 56,
+   "cardData": {},
+   "createdAt": "2026-08-20T09:00:00.000Z",
+   "usedStorage": 1234567
+  }
+ },
+ {
+  "method": "HEAD",
+  "path": "/spaces/org/app/resolve/main/app.py",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"resolvers\";r=2900;t=60",
+   "RateLimit-Policy": "\"fixed window\";\"resolvers\";q=3000;w=300",
+   "ETag": "\"5fa1e0c2\"",
+   "Accept-Ranges": "bytes",
+   "Content-Type": "text/x-python; charset=utf-8",
+   "X-Linked-Etag": "\"5fa1e0c2d3b4a59687f0e1d2c3b4a5968778695a\""
+  },
+  "body": "import gradio\n"
+ },
+ {
+  "note": "at the commit main was at, as a queued download asks for it",
+  "method": "HEAD",
+  "path": "/spaces/org/app/resolve/dddd5e17d2e745fcbf8f4004bdbdf603421ef37a/app.py",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"resolvers\";r=2900;t=60",
+   "RateLimit-Policy": "\"fixed window\";\"resolvers\";q=3000;w=300",
+   "ETag": "\"5fa1e0c2\"",
+   "Accept-Ranges": "bytes",
+   "Content-Type": "text/x-python; charset=utf-8",
+   "X-Linked-Etag": "\"5fa1e0c2d3b4a59687f0e1d2c3b4a5968778695a\""
+  },
+  "body": "import gradio\n"
+ },
+ {
+  "path": "/api/models/meta-llama/Gated-1B/revision/main",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": {
+   "_id": "66eaebb25fcdca258b9576cb",
+   "id": "meta-llama/Gated-1B",
+   "author": "meta-llama",
+   "sha": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+   "lastModified": "2026-08-22T10:19:23.000Z",
+   "private": false,
+   "gated": "manual",
+   "disabled": false,
+   "pipeline_tag": "text-generation",
+   "library_name": "diffusers",
+   "tags": [
+    "transformers",
+    "safetensors",
+    "llama",
+    "text-generation"
+   ],
+   "downloads": 1234,
+   "likes": 56,
+   "cardData": {
+    "license": "llama3.2",
+    "extra_gated_prompt": "Accept the licence to continue."
+   },
+   "createdAt": "2026-08-20T09:00:00.000Z",
+   "usedStorage": 1234567
+  }
+ },
+ {
+  "method": "HEAD",
+  "path": "/meta-llama/Gated-1B/resolve/main/model.safetensors",
+  "token": "none",
+  "status": 401,
+  "header": {
+   "RateLimit": "\"resolvers\";r=2900;t=60",
+   "RateLimit-Policy": "\"fixed window\";\"resolvers\";q=3000;w=300",
+   "X-Error-Code": "GatedRepo",
+   "X-Error-Message": "Access to model meta-llama/Gated-1B is restricted. You must have access to it and be authenticated to access it. Please log in."
+  }
+ },
+ {
+  "method": "HEAD",
+  "path": "/meta-llama/Gated-1B/resolve/main/model.safetensors",
+  "token": "hf_good",
+  "status": 403,
+  "header": {
+   "RateLimit": "\"resolvers\";r=2900;t=60",
+   "RateLimit-Policy": "\"fixed window\";\"resolvers\";q=3000;w=300",
+   "X-Error-Code": "GatedRepo",
+   "X-Error-Message": "Access to model meta-llama/Gated-1B is restricted and you are not in the authorized list. Visit https://huggingface.co/meta-llama/Gated-1B to ask for access."
+  }
+ },
+ {
+  "note": "a token Hugging Face doesn't know",
+  "method": "HEAD",
+  "path": "/meta-llama/Gated-1B/resolve/main/model.safetensors",
+  "status": 401,
+  "header": {
+   "RateLimit": "\"resolvers\";r=2900;t=60",
+   "RateLimit-Policy": "\"fixed window\";\"resolvers\";q=3000;w=300",
+   "X-Error-Code": "GatedRepo",
+   "X-Error-Message": "Access to model meta-llama/Gated-1B is restricted. You must have access to it and be authenticated to access it. Please log in."
+  }
+ },
+ {
+  "path": "/api/models/nobody/private/revision/main",
+  "token": "none",
+  "status": 401,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300",
+   "X-Error-Message": "Invalid username or password."
+  },
+  "body": {
+   "error": "Invalid username or password."
+  }
+ },
+ {
+  "path": "/api/models/nobody/private/revision/main",
+  "token": "hf_good",
+  "status": 404,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300",
+   "X-Error-Code": "RepoNotFound",
+   "X-Error-Message": "Repository not found"
+  },
+  "body": {
+   "error": "Repository not found"
+  }
+ },
+ {
+  "path": "/api/models/nobody/private/revision/main",
+  "status": 401,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300",
+   "X-Error-Message": "Invalid username or password."
+  },
+  "body": {
+   "error": "Invalid username or password."
+  }
+ },
+ {
+  "note": "recorded from Hugging Face: a search of models, trimmed; the last id isn't a repository's and is left out",
+  "path": "/api/models?search=moonlit_lake&limit=5",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": [
+   {
+    "_id": "66eaebb25fcdca258b9576cb",
+    "id": "moonlit/lake-lora",
+    "likes": 56,
+    "private": false,
+    "downloads": 1234,
+    "tags": [
+     "diffusers",
+     "lora"
+    ],
+    "pipeline_tag": "text-to-image",
+    "library_name": "diffusers",
+    "createdAt": "2026-08-20T09:00:00.000Z",
+    "modelId": "moonlit/lake-lora"
+   },
+   {
+    "_id": "66eaebb25fcdca258b9576cc",
+    "id": "../api/whoami-v2",
+    "modelId": "../api/whoami-v2"
+   }
+  ]
+ },
+ {
+  "note": "a search that finds nothing",
+  "path": "/api/models?search=impostor&limit=5",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": []
+ },
+ {
+  "note": "a search that finds nothing",
+  "path": "/api/models?search=mine&limit=5",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": []
+ },
+ {
+  "note": "a search that finds nothing",
+  "path": "/api/models?search=renamed&limit=5",
+  "status": 200,
+  "header": {
+   "RateLimit": "\"api\";r=480;t=200",
+   "RateLimit-Policy": "\"fixed window\";\"api\";q=500;w=300"
+  },
+  "body": []
+ },
+ {
+  "note": "a search of models by words, the most downloaded first; base_model tags name the base, the adapter one how it is made; what isn't a repository is left out",
+  "path": "/api/models?search=moonlit&sort=downloads&direction=-1&limit=20",
+  "status": 200,
+  "header": {
+   "Content-Type": "application/json; charset=utf-8"
+  },
+  "body": [
+   {
+    "id": "moonlit/lake-lora",
+    "likes": 56,
+    "downloads": 1234,
+    "tags": [
+     "diffusers",
+     "lora",
+     "base_model:adapter:stabilityai/stable-diffusion-xl-base-1.0",
+     "base_model:stabilityai/stable-diffusion-xl-base-1.0"
+    ],
+    "pipeline_tag": "text-to-image"
+   },
+   {
+    "id": "moonlit/night-model",
+    "likes": 2,
+    "downloads": 10,
+    "tags": [
+     "safetensors"
+    ]
+   },
+   {
+    "id": "../api/whoami-v2"
+   }
+  ]
+ }
+]

@@ -1,0 +1,2 @@
+go test fuzz v1
+string("https://modelscope.cn/api/v1/models/org/name/repo?Revision=master&FilePath=x.gguf")

@@ -1,0 +1,127 @@
+/* Menus (design.md, "Components"; the Menu board): 248 wide (a picker
+   320), 4 in, on --raised. Items 32 tall, 8 in, their 16 icon in --muted
+   and words in --text-3 (where an item has none, its words keep the icon's
+   place), a › for a list beside it; the current item
+   --ghost-hover under --text; groups of four or fewer under 1 px lines.
+   Delete is in --danger, icon and all. An item a key does says the key at
+   its right, in --muted at --type-label. */
+
+@layer components {
+  .menu {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    width: 248px;
+    max-height: calc(100vh - 16px);
+    padding: 3px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    background: var(--raised);
+    box-shadow: var(--shadow-pop);
+    color: var(--text-3);
+  }
+
+  /* A select's list or a picker can be long: it scrolls inside itself,
+     keeping the room for its bar. A menu of actions is short enough not
+     to. */
+  .menu-list {
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .menu[popover]:not(:popover-open) {
+    display: none;
+  }
+
+  .menu-picker {
+    width: 320px;
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    width: 100%;
+    height: var(--field-h);
+    padding: 0 7px;
+    border-radius: var(--radius-sm);
+    text-align: left;
+    color: var(--text-3);
+  }
+
+  .menu-item > .icon {
+    flex: none;
+    color: var(--muted);
+  }
+
+  .menu-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Where any item has an icon, an item without one keeps its slot (16
+     and the gap), so the words of one menu start in one line. */
+  .menu:has(> .menu-item > .icon:first-child) > .menu-item > .menu-label:first-child {
+    margin-left: 24px;
+  }
+
+  .menu-end {
+    flex: none;
+    color: var(--muted);
+  }
+
+  .menu-key {
+    flex: none;
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .menu-item.is-current {
+    background: var(--ghost-hover);
+    color: var(--text);
+  }
+
+  .menu-item.is-current > .icon {
+    color: var(--accent-text);
+  }
+
+  /* The ring sits inside the item: the menu clips what is outside it. */
+  .menu-item:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .menu-item.is-danger, .menu-item.is-danger > .icon {
+    color: var(--danger);
+  }
+
+  .menu-item[aria-disabled="true"], .menu-item[aria-disabled="true"] > .icon {
+    color: var(--faint);
+  }
+
+  /* An item that can't run now has its key in its own words' colour. */
+  .menu-item[aria-disabled="true"] > .menu-key {
+    color: inherit;
+  }
+
+  .menu-item[aria-checked="true"] > .menu-tick {
+    color: var(--accent);
+  }
+
+  .menu-item[aria-checked="false"] > .menu-tick {
+    visibility: hidden;
+  }
+
+  .menu-sep {
+    flex: none;
+    height: 1px;
+    margin: 4px -3px;
+    background: var(--line);
+  }
+}

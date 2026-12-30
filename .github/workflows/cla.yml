@@ -1,0 +1,38 @@
+name: CLA
+
+# A pull request from anyone but the owner must carry CLA.md's line, ticked,
+# in its description (CONTRIBUTING.md). The owner's own pull requests skip
+# the job, so it costs them nothing, and so do Dependabot's, which can't
+# sign. It reads the event and nothing else: no checkout, no secret, no
+# write permission. The description is outside input, so it reaches the
+# script through an environment variable, never through the script's text.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+jobs:
+  cla:
+    name: CLA signed
+    if: github.event.pull_request.user.login != github.repository_owner && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: The description holds the ticked line
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          OWNER: ${{ github.repository_owner }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if [ "$AUTHOR" = "$OWNER" ]; then
+            echo "The owner's pull request needs no CLA."
+            exit 0
+          fi
+          if printf '%s\n' "$BODY" | tr -d '\r' |
+            grep -Eq '^[[:space:]]*[-*+][[:space:]]+\[[xX]\][[:space:]]+I have read CLA\.md and agree to it\.[[:space:]]*$'; then
+            echo "CLA signed by $AUTHOR."
+            exit 0
+          fi
+          echo "::error::One step left: edit the pull request's description and tick (or add) this line, which signs CLA.md. The check then runs again by itself. - [x] I have read CLA.md and agree to it."
+          exit 1

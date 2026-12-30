@@ -1,0 +1,2 @@
+go test fuzz v1
+string("https://www.modelscope.cn/models/org/name/file/view/master/x.safetensors")

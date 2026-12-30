@@ -1,0 +1,638 @@
+/* The motion layer, after every component and place (docs/frontend.md,
+   "Motion" and "Layers"): what moves (a message, progress, a row arriving,
+   a sheet, a download's bar and parts and its moment as it finishes, a
+   tick, a caret, the star, and the ghosts and flights ui/motion.js makes),
+   with design.md's durations; less motion, which must win over every transition
+   a component sets; hidden, which must win over every component that sets
+   display; and Inter's features, and tabular figures where numbers line
+   up, which a component's font shorthand would reset (design.md, "Type"). */
+
+@layer motion {
+  /* What moves is chosen with :where(), so the rule for less motion, below
+     and as specific, wins over it. */
+
+  /* Hover and press: what acts eases to its new words, fill and edge,
+     in --duration-fast as the pointer comes or presses, and back in
+     --duration-base as it leaves. Each is named, never every element: a
+     transition the pointer starts runs on whatever it crosses. What the keys
+     move (a menu's current item, Search's current result) and the focus
+     ring change at once. */
+  :where(.select, .box, .radio, .switch, .sidebar-item, .sidebar-label, .crumbs-link, .row, .log-line,
+    .move-choice, .collect-item, .picture-large-step, .model-fact, .model-collection, .model-copy-tag, .model-version,
+    .model-more-keys, .model-collect-row, .tidy-rule, .settings-add, .first-run-step,
+    .download-section-label, .download-pane-icon, .download-pane-cancel) {
+    transition: color var(--duration-base) var(--ease-out), background-color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out);
+  }
+
+  /* What gives a little when pressed (below) eases that too. */
+  :where(.button, .icon-button, .pill-tab, .pill-more, .chip, .segment, .rail-place) {
+    transition: color var(--duration-base) var(--ease-out), background-color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  }
+
+  /* An icon that takes a colour of its own under the pointer eases with
+     its control. */
+  :where(.button, .sidebar-item, .model-fact, .model-collection, .settings-add) > :where(.icon) {
+    transition: color var(--duration-base) var(--ease-out);
+  }
+
+  :where(.button, .icon-button, .pill-tab, .pill-more, .chip, .segment, .rail-place, .select, .box, .radio, .switch,
+    .sidebar-item, .sidebar-label, .crumbs-link, .row, .log-line, .move-choice, .collect-item,
+    .picture-large-step, .model-fact, .model-collection, .model-copy-tag, .model-version,
+    .model-more-keys, .model-collect-row, .tidy-rule, .settings-add, .first-run-step,
+    .download-section-label, .download-pane-icon, .download-pane-cancel):where(:hover, :active),
+  :where(.button, .sidebar-item, .model-fact, .model-collection, .settings-add):where(:hover) > :where(.icon) {
+    transition-duration: var(--duration-fast);
+  }
+
+  /* A picture under the pointer rises a little in its frame (below). */
+  :where(.tile-picture > img, .model-tile > img, .tile-picture[data-lean], .model-tile[data-lean]) {
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  /* A switch's knob slides to its side. */
+  :where(.switch)::after {
+    transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+  }
+
+  /* A group's or a section's caret turns as it opens or folds. */
+  :where(.sidebar-caret, .sidebar-tree-caret, .download-section-caret, .model-more-keys > .icon) {
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  /* A button that says one of two things fades in the one it says now, the
+     other gone at once (Copy all, then Copied); a copy tag's Copied fades
+     in as it is said, a copy icon's tick growing a little, and a box's tick
+     draws itself. */
+  :where(.button-swap [data-swap]) {
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  :where(.button-swap:not(.is-swapped) [data-swap="other"], .button-swap.is-swapped [data-swap="words"]) {
+    opacity: 0;
+  }
+
+  :where(.box)::after {
+    transition: opacity var(--duration-fast) var(--ease-out), clip-path var(--duration-base) var(--ease-out);
+  }
+
+  :where(.model-copy-tag.is-copied > .model-copy-tag-copied, .icon-button > .icon-check) {
+    transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* A box's tick draws itself from its left as it is ticked. */
+    :where(.box:not(:checked, :indeterminate))::after {
+      clip-path: inset(0 100% 0 0);
+    }
+
+    @starting-style {
+      :where(.button-swap.is-swapped [data-swap="other"], .model-copy-tag.is-copied > .model-copy-tag-copied) {
+        opacity: 0;
+      }
+
+      :where(.icon-button > .icon-check) {
+        opacity: 0;
+        transform: scale(.5);
+      }
+    }
+
+    /* The favourite star, as it is put in Favourites: it pops, once
+       (is-popping, which the row, the tile or the model page puts on it). */
+    :where(.icon-starOn.is-popping) {
+      animation: pop var(--duration-slow) var(--ease-out);
+    }
+  }
+
+  @keyframes pop {
+    50% {
+      transform: scale(1.3);
+    }
+  }
+
+  /* With motion, a pressed button or pill gives a little, drawn smaller
+     while its box stays, so nothing round it moves; a picture under the
+     pointer rises a little inside its frame, which clips it. */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.button, .icon-button, .pill-tab, .pill-more, .chip, .segment, .rail-place):where(:active):where(:not([aria-disabled="true"], [aria-busy="true"])) {
+      transform: scale(.97);
+    }
+
+    :where(.tile:hover .tile-picture:not(.is-covered) > img, .model-tile:hover > img) {
+      transform: scale(1.03);
+    }
+
+    /* A tile's picture and a model's first lean a little to the pointer,
+       which lights them where it is (ui/motion.js, lean): drawn only, over
+       their own box. */
+    :where([data-lean])::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(circle at var(--light-x, 50%) var(--light-y, 0%), var(--shine), transparent 65%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--duration-base) var(--ease-out);
+    }
+
+    :where(.tile:hover [data-lean], [data-lean]:hover) {
+      transform: perspective(640px) rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg));
+    }
+
+    :where(.tile:hover [data-lean], [data-lean]:hover)::before {
+      opacity: 1;
+    }
+  }
+
+  /* A message rises 4 px and fades in; it fades out where it is. */
+  :where(.message) {
+    transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+  }
+
+  @starting-style {
+    .message {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  .message.is-leaving {
+    opacity: 0;
+  }
+
+  /* What floats comes in quickly and goes at once, closed or put away: a
+     menu or a popover fades in, rises 4 px and grows from 97 %, a dialog or
+     Search the same from 8 px below, with its scrim, in --duration-base
+     (--duration-fast its fade). It takes focus, keys and clicks from its first frame,
+     and nothing round it moves. With less motion it is there at once: the
+     entrance is set only with motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.menu, .popover, .picture-peek):where(:popover-open) {
+      transition: opacity var(--duration-fast) var(--ease-out), translate var(--duration-base) var(--ease-out), scale var(--duration-base) var(--ease-out);
+    }
+
+    :where(.stage > .dialog, .stage > .search) {
+      transition: opacity var(--duration-fast) var(--ease-out), translate var(--duration-slow) var(--ease-out), scale var(--duration-slow) var(--ease-out);
+    }
+
+    /* What comes over a place's foot rises to it: the bar of what is
+       selected, the plan's, the add box. */
+    :where(.selection-bar, .plan-bar, .add-box) {
+      transition: opacity var(--duration-base) var(--ease-out), translate var(--duration-move) var(--ease-out), scale var(--duration-move) var(--ease-out);
+    }
+
+    /* A tooltip fades in where it shows. */
+    :where(.tooltip):where(:popover-open) {
+      transition: opacity var(--duration-fast) var(--ease-out);
+    }
+
+    .stage[open]::backdrop {
+      transition: opacity var(--duration-fast) var(--ease-out);
+    }
+
+    @starting-style {
+      :where(.menu, .popover, .picture-peek):where(:popover-open) {
+        opacity: 0;
+        translate: 0 4px;
+        scale: .97;
+      }
+
+      :where(.stage > .dialog, .stage > .search) {
+        opacity: 0;
+        translate: 0 8px;
+        scale: .97;
+      }
+
+      :where(.selection-bar, .plan-bar, .add-box) {
+        opacity: 0;
+        translate: 0 16px;
+        scale: .97;
+      }
+
+      :where(.tooltip):where(:popover-open) {
+        opacity: 0;
+      }
+
+
+      .stage[open]::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+
+  /* What floats fades out where it was once it has gone (ui/motion.js,
+     leave): one copy over everything, which takes no pointer, holding it at
+     the place and size it had, with the stage's scrim under it when it was
+     the stage's. A model's picture flies between its row or tile and its
+     page the same way (fly): a copy over everything, its box moving from one
+     to the other, the picture it lands on unseen until it is there. With
+     less motion neither is made. */
+  .ghost, .flight {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* Nothing in it takes the pointer, a picture large's buttons neither. */
+  .ghost * {
+    pointer-events: none;
+  }
+
+  .ghost-at {
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .flight {
+    inset: auto;
+    overflow: hidden;
+  }
+
+  .flight > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .is-landing {
+    opacity: 0;
+  }
+
+  /* The fill of what is chosen (a tab, a segment, the sidebar's item) on its
+     way from the one chosen before (ui/motion.js, createGlide): under the
+     words of all of them, the chosen one's own not drawn till it is there. */
+  .is-gliding {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .glide {
+    position: absolute;
+    z-index: -1;
+    background: var(--pill-on);
+    box-shadow: var(--ring-pill-on);
+    pointer-events: none;
+  }
+
+  .sidebar-groups > .glide {
+    background: var(--hover);
+    box-shadow: none;
+  }
+
+  .has-glide, .is-gliding > :is(.pill-tab, .segment):not(:hover) {
+    transition: color var(--duration-base) var(--ease-out);
+  }
+
+  .has-glide, .has-glide:is(:hover, :active) {
+    background: none;
+    box-shadow: none;
+  }
+
+  .has-glided {
+    transition: none;
+  }
+
+  /* Sparks thrown out from a middle, a point over everything
+     (ui/motion.js, burst). */
+  .burst {
+    position: fixed;
+    inset: auto;
+    width: 0;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .burst-spark {
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    width: 4px;
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: currentColor;
+  }
+
+  /* Progress moves linearly; with less motion it jumps to its value. */
+  :where(.progress-value) {
+    transition: transform var(--duration-slow) linear;
+  }
+
+  /* While bytes flow, a sheen runs along what is done of a bar, again and
+     again, and stops when they stall; a part of the parts map eases to its
+     new fill, and those on their way breathe while the download runs, every
+     other one half a breath behind, so the map shimmers. With less motion
+     none of it runs. */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.progress.is-flowing > .progress-value) {
+      overflow: hidden;
+    }
+
+    /* Its fill brightens to its head while it does, easing as it starts and
+       stalls. */
+    :where(.progress > .progress-value)::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, var(--faint), var(--text));
+      opacity: 0;
+      transition: opacity var(--duration-slow) var(--ease-out);
+    }
+
+    :where(.progress.is-flowing > .progress-value)::before {
+      opacity: 1;
+    }
+
+    /* The dot that says something runs sends out a ring, again and again. */
+    :where(.rail-dot.is-working) {
+      position: relative;
+    }
+
+    :where(.rail-dot.is-working)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: inherit;
+      animation: ring var(--duration-moment) var(--ease-out) infinite;
+    }
+
+    @keyframes ring {
+      from {
+        opacity: 0.6;
+      }
+
+      to {
+        opacity: 0;
+        transform: scale(3);
+      }
+    }
+
+    /* First run's light drifts. */
+    :where(.first-run)::before {
+      animation: drift var(--duration-drift) ease-in-out infinite alternate;
+    }
+
+    @keyframes drift {
+      from {
+        transform: translate(-6%, -4%);
+      }
+
+      to {
+        transform: translate(6%, 4%) scale(1.15);
+      }
+    }
+
+    :where(.progress.is-flowing > .progress-value)::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 40%;
+      background: linear-gradient(90deg, transparent, var(--sheen), transparent);
+      transform: translateX(-100%);
+      animation: sheen var(--duration-moment) linear infinite;
+    }
+
+    @keyframes sheen {
+      to {
+        transform: translateX(250%);
+      }
+    }
+
+    :where(.parts-cell) {
+      transition: background-color var(--duration-slow) var(--ease-out);
+    }
+
+    :where(.parts.is-running > .parts-cell.is-on) {
+      animation: breathe var(--duration-turn) var(--ease-out) infinite alternate;
+    }
+
+    :where(.parts.is-running > .parts-cell.is-on:nth-child(2n)) {
+      animation-delay: calc(var(--duration-turn) / -2);
+    }
+
+    /* A download just finished: its row is washed in --done's colour, which
+       fades over --duration-moment, and its picture's square fills with
+       --done as its tick draws itself, both fading back to the kind's shape
+       in that time. */
+    :where(.download-row.is-finishing) {
+      position: relative;
+    }
+
+    :where(.download-row.is-finishing)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--done-wash);
+      pointer-events: none;
+      animation: finished var(--duration-moment) var(--ease-out) both;
+    }
+
+    :where(.download-row.is-finishing .picture) {
+      position: relative;
+    }
+
+    :where(.download-row.is-finishing .picture)::before, :where(.download-row.is-finishing .picture)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      animation: finished var(--duration-moment) var(--ease-out) both;
+    }
+
+    :where(.download-row.is-finishing .picture)::before {
+      background: var(--done);
+    }
+
+    :where(.download-row.is-finishing .picture)::after {
+      background: var(--on-main);
+      mask: url("../img/tick.svg") center / 16px no-repeat;
+      animation: draw var(--duration-base) var(--ease-out) var(--duration-fast) both, finished var(--duration-moment) var(--ease-out) both;
+    }
+
+    @keyframes finished {
+      0%, 50% {
+        opacity: 1;
+      }
+
+      to {
+        opacity: 0;
+      }
+    }
+
+    /* A tick draws itself from its left. */
+    @keyframes draw {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+
+      to {
+        clip-path: inset(0);
+      }
+    }
+  }
+
+  /* A row that arrives fades in; the rows below move at once. */
+  .is-new {
+    animation: arrive var(--duration-base) var(--ease-out);
+  }
+
+  /* While a tile's picture is to fly there, the picture large's blank comes
+     only if the reading takes long. */
+  :where(.picture-large-blank.is-late) {
+    animation: arrive var(--duration-base) var(--ease-out) var(--delay-progress) backwards;
+  }
+
+  /* A picture's light on its page comes up slowly. */
+  :where(.model-light > img) {
+    animation: arrive var(--duration-turn) var(--ease-out);
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* A busy button's working circle turns; a busy button with no icon
+     breathes, its words and fill fading a little and back. */
+  :where(:is(.button, .icon-button)[aria-busy="true"]:has(> .icon))::before {
+    animation: state-turn var(--duration-turn) linear infinite;
+  }
+
+  :where(.button[aria-busy="true"]:not(:has(> .icon))) {
+    animation: breathe var(--duration-turn) var(--ease-out) infinite alternate;
+  }
+
+  /* What is still being read breathes too, once the read has taken
+     --delay-progress, so a quick one doesn't flicker: a row's blank picture
+     and bars, a tile's blank picture. */
+  :where(.is-reading .row-placeholder, .row.is-reading > .picture, .tile.is-reading > .tile-picture) {
+    animation: breathe var(--duration-turn) var(--ease-out) var(--delay-progress) infinite alternate both;
+  }
+
+  @keyframes breathe {
+    from {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0.5;
+    }
+  }
+
+  /* What Find a setting chose is washed at once, for --duration-turn, then
+     the wash fades; with less motion no animation runs, so it isn't. */
+  :where(.is-found)::after {
+    animation: found var(--duration-base) var(--ease-out) var(--duration-turn) both;
+  }
+
+  @keyframes found {
+    from {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* A sheet (the right pane under 1100, the sidebar under 900) slides in
+     from its edge, fading, and back out to it: its display goes last, so it
+     is there until it has gone. */
+  :where(.is-sheet-pane .pane, .is-narrow-side .sidebar) {
+    transition: opacity var(--duration-base) var(--ease-out), display var(--duration-base) allow-discrete, transform var(--duration-base) var(--ease-out);
+  }
+
+  :where(.is-sheet-pane .pane:not(.is-out), .is-narrow-side:not(.is-side-out) .sidebar) {
+    opacity: 0;
+  }
+
+  @starting-style {
+    :where(.is-sheet-pane .pane.is-out, .is-narrow-side.is-side-out .sidebar) {
+      opacity: 0;
+    }
+  }
+
+  /* Its edge: the panel's right for the pane, the rail for the sidebar. */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.is-sheet-pane .pane:not(.is-out)) {
+      transform: translateX(100%);
+    }
+
+    :where(.is-narrow-side:not(.is-side-out) .sidebar) {
+      transform: translateX(-100%);
+    }
+
+    @starting-style {
+      :where(.is-sheet-pane .pane.is-out) {
+        transform: translateX(100%);
+      }
+
+      :where(.is-narrow-side.is-side-out .sidebar) {
+        transform: translateX(-100%);
+      }
+    }
+  }
+
+  /* With less motion nothing slides: a transition keeps only its fade, at the
+     duration its component gave it, so a message and a sheet fade in place
+     and progress jumps to its value; what had no transition still has none.
+     No animation runs: the working circle stands still, its words carrying
+     the state. A row arriving only fades, so it still does. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-property: opacity;
+      animation: none;
+    }
+
+    /* A sheet fades out in place too: its display, second in its list,
+       still goes last. */
+    :where(.is-sheet-pane .pane, .is-narrow-side .sidebar) {
+      transition-property: opacity, display;
+    }
+
+    /* A row that arrives still fades: it doesn't move. */
+    .is-new {
+      animation: arrive var(--duration-base) var(--ease-out);
+    }
+  }
+
+  [hidden] {
+    display: none;
+  }
+
+  *, *::before, *::after {
+    font-variant-alternates: character-variant(alternate-one) styleset(round-quotes);
+  }
+
+  /* Tabular figures only where numbers stand in a column or change in
+     place: sizes, dates and times, counts, percentages, speeds, time left
+     and the words of how far work has got. Never on a name: Inter's tabular
+     hyphen and full stop are as wide as a digit, so "kl-f8" reads spaced. */
+  .row-size, .row-date, .row-col-dim, .row-col-used, .group-count, .pill-count, .search-count,
+  .sidebar-item-count, .sidebar-item-value, .sidebar-drive > :last-child, .panel-bar-words, .dialog-row-end,
+  .tile-size, .selection-count, .selection-size, .library-work-count,
+  .queue-speed, .queue-when, .summary-figure, .summary-words, .download-row-pct, .download-row.is-downloading .row-line,
+  .download-pane-pct, .download-pane-amount, .download-pane-left, .download-pane-words, .log-time,
+  .add-size, .add-pick-size, .tidy-part-count, .tidy-part-pct, .tidy-part-size,
+  .plan-bar-what, .plan-frees, .plan-frees-all, .plan-cost, .activity-amount, .activity-time,
+  .settings-holds, .first-run-count, .first-run-step-n {
+    font-variant-numeric: tabular-nums;
+  }
+}

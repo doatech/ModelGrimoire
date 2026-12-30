@@ -1,0 +1,2 @@
+512-inpainting-ema.safetensors | checkpoint | link | huggingface.co
+easynegative | embedding | here | embeddings/easynegative.safetensors

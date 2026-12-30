@@ -1,0 +1,27 @@
+/* A picture's peek (design.md, "Library", Rows): beside a row's square,
+   160 wide at 3:4, --radius-md, --shadow-pop, over a 1 px --line edge. It
+   takes no pointer: it is seen, and goes as the pointer leaves the square. */
+
+@layer components {
+  .picture-peek {
+    position: fixed;
+    inset: auto;
+    width: 160px;
+    height: 214px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--track-soft);
+    box-shadow: var(--shadow-pop);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .picture-peek > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}

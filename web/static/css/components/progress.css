@@ -1,0 +1,118 @@
+/* Progress (design.md, "Components" and "Colour"): a 4 bar, --text-3 on
+   --track, neutral; the state is the shape beside it and the share is in
+   words. The fill is the bar's scaleX from its left (the motion layer moves
+   it). */
+
+@layer components {
+  .progress {
+    position: relative;
+    flex: none;
+    width: 120px;
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: var(--track);
+    overflow: hidden;
+  }
+
+  .progress-value {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--text-3);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  /* A bar as wide as what holds it. */
+  .progress-wide {
+    width: 100%;
+  }
+
+  /* The parts map: 9 cells, 3 apart, 19 to a line, --radius-xs 2: done
+     --text-3, on the way --part-on, to come --track. */
+  .parts {
+    display: grid;
+    grid-template-columns: repeat(19, 9px);
+    gap: 3px;
+  }
+
+  .parts-cell {
+    height: 9px;
+    border-radius: 2px;
+    background: var(--track);
+  }
+
+  .parts-cell.is-on {
+    background: var(--part-on);
+  }
+
+  .parts-cell.is-done {
+    background: var(--text-3);
+  }
+
+  /* The road: steps down a 1 px rail, each a 14 shape and its words, 12
+     apart; the title at --weight-medium while in hand, --muted to come. */
+  .road {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .road-step {
+    display: flex;
+    gap: 10px;
+    min-height: 40px;
+  }
+
+  .road-mark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 14px;
+    padding-top: 1px;
+  }
+
+  .road-shape {
+    display: flex;
+  }
+
+  .road-rail {
+    flex: 1 1 auto;
+    width: 1px;
+    margin: 3px 0;
+    background: var(--track);
+  }
+
+  .road-step:last-child .road-rail {
+    visibility: hidden;
+  }
+
+  .road-words {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: 2px;
+    min-width: 0;
+    padding-bottom: 12px;
+  }
+
+  .road-title {
+    color: var(--text-2);
+  }
+
+  .road-step.is-now .road-title {
+    font-weight: var(--weight-medium);
+  }
+
+  .road-step.is-todo .road-title, .road-line {
+    color: var(--muted);
+  }
+
+  /* A line may be a file's name with nowhere to break: it breaks anywhere
+     rather than push a pane or a dialog wider than it is. */
+  .road-title, .road-line {
+    overflow-wrap: anywhere;
+  }
+}

@@ -1,0 +1,20 @@
+# Monthly update proposals. Each is read before it is taken; a module's can't
+# pass as it is, and is taken on a branch of ours with the notices made again
+# (docs/security.md, "Supply chain and releases").
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      go-modules:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

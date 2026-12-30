@@ -1,0 +1,73 @@
+{
+    "file_name": "moonlit_lake_v3",
+    "model_name": "Moonlit Lake",
+    "file_path": "D:/ComfyUI/models/loras/SDXL/moonlit_lake_v3.safetensors",
+    "size": 228458692,
+    "modified": 1730123456.789,
+    "sha256": "9f2c41e0b5a8f3d1c6e7a2b4d9f0e1c3a5b7d9e1f3a5c7e9b1d3f5a7c9e1b3d5",
+    "base_model": "SDXL 1.0",
+    "preview_url": "D:/ComfyUI/models/loras/SDXL/moonlit_lake_v3.webp",
+    "preview_nsfw_level": 1,
+    "notes": "Keep: the best lake one.",
+    "from_civitai": true,
+    "civitai": {
+        "id": 555,
+        "modelId": 5000,
+        "name": "v3.0",
+        "createdAt": "2026-09-30T12:00:00.000Z",
+        "updatedAt": "2026-09-30T12:00:00.000Z",
+        "status": "Published",
+        "publishedAt": "2026-09-30T12:00:00.000Z",
+        "trainedWords": ["moonlit lake", "night sky"],
+        "baseModel": "SDXL 1.0",
+        "baseModelType": "Standard",
+        "description": "<p>Version 3: sharper reflections.</p>",
+        "model": {"name": "Moonlit Lake", "type": "LORA", "nsfw": false, "poi": false},
+        "files": [
+            {
+                "id": 901,
+                "sizeKB": 223104.1875,
+                "name": "moonlit_lake_v3.safetensors",
+                "type": "Model",
+                "pickleScanResult": "Success",
+                "virusScanResult": "Success",
+                "metadata": {"format": "SafeTensor", "size": null, "fp": "fp16"},
+                "hashes": {
+                    "AutoV1": "4C1A9B2E",
+                    "AutoV2": "9F2C41E0B5",
+                    "SHA256": "9F2C41E0B5A8F3D1C6E7A2B4D9F0E1C3A5B7D9E1F3A5C7E9B1D3F5A7C9E1B3D5",
+                    "CRC32": "1D2E3F40",
+                    "BLAKE3": "0A1B2C3D4E5F60718293A4B5C6D7E8F90A1B2C3D4E5F60718293A4B5C6D7E8F9"
+                },
+                "primary": true,
+                "downloadUrl": "https://civitai.com/api/download/models/555"
+            }
+        ],
+        "images": [
+            {
+                "url": "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/dd9b038c-bd15-43ab-86ab-66e145ad7ff2/original=true/lake.jpeg",
+                "nsfwLevel": 1,
+                "width": 1024,
+                "height": 1024,
+                "hash": "U9B:5@~q00of_3%M",
+                "type": "image",
+                "meta": {"prompt": "moonlit lake, night sky", "steps": 30, "sampler": "Euler a", "cfgScale": 6}
+            },
+            {
+                "url": "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/0aa1/original=true/night.mp4",
+                "nsfwLevel": 8,
+                "type": "video",
+                "meta": null
+            }
+        ],
+        "downloadUrl": "https://civitai.com/api/download/models/555"
+    },
+    "tags": ["landscape", "night"],
+    "modelDescription": "<p>Calm water at night.</p>",
+    "civitai_deleted": false,
+    "favorite": true,
+    "exclude": false,
+    "db_checked": false,
+    "usage_tips": "{\"strength\": 0.8}",
+    "last_checked_at": 1730123456.0
+}

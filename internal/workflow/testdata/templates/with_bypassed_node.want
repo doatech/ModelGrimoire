@@ -1,0 +1,4 @@
+sd_xl_base_1.0.safetensors | checkpoint | here | checkpoints/sd_xl_base_1.0.safetensors
+easynegative | embedding | here | embeddings/easynegative.safetensors
+SDXL\add-detail-xl.safetensors | lora | here, off | loras/SDXL/add-detail-xl.safetensors
+muted-style.safetensors | lora | missing, off | -

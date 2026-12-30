@@ -1,0 +1,238 @@
+/* The gallery's own page (docs/frontend.md, "The gallery"). Not part of the
+   app: it lays the samples out, and puts what floats in the app (menus,
+   popovers, tooltips, dialogs, messages) where they are drawn. */
+
+@layer places {
+  body.gallery {
+    background: var(--base);
+    padding: var(--gutter-page);
+  }
+
+  .gallery-board {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gutter-pane);
+    max-width: 1440px;
+    margin-bottom: 64px;
+  }
+
+  .gallery-board > h1 {
+    font: var(--type-title);
+  }
+
+  .gallery-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--inset);
+    padding: 4px 16px 16px;
+    border-radius: var(--radius-box);
+    background: var(--box);
+    box-shadow: inset 0 0 0 0.5px var(--line);
+  }
+
+  .gallery-group > h2 {
+    display: flex;
+    align-items: center;
+    height: var(--pill-h);
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .gallery-note, .gallery-muted {
+    color: var(--muted);
+  }
+
+  .gallery-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+    gap: var(--inset);
+  }
+
+  .gallery-tile {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--inset);
+    padding: var(--gutter-row) var(--inset);
+    border-radius: var(--radius-md);
+    background: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .gallery-tile .gallery-sample {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--pill-h);
+    color: var(--muted);
+  }
+
+  .gallery-tile > figcaption {
+    color: var(--text-2);
+  }
+
+  /* A component in its states: a column a state, a line a kind. */
+  .gallery-states {
+    display: grid;
+    grid-template-columns: 160px repeat(var(--columns), minmax(0, 1fr));
+    gap: 12px 8px;
+    align-items: center;
+  }
+
+  .gallery-line {
+    display: contents;
+  }
+
+  .gallery-colhead, .gallery-linehead {
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .gallery-states .gallery-sample {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .gallery-states :is(.field, .model-meta-filter) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .gallery-stack, .gallery-of {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .gallery-stack {
+    gap: 12px;
+  }
+
+  .gallery-stackline {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
+
+  .gallery-sample.is-wide {
+    min-width: 0;
+  }
+
+  .gallery-notice {
+    width: 640px;
+    max-width: 100%;
+  }
+
+  .gallery-free, .gallery-row-of {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--gutter-pane);
+  }
+
+  .gallery-row-of {
+    align-items: center;
+    gap: var(--inset);
+  }
+
+  .gallery-panel {
+    width: 100%;
+    height: 420px;
+  }
+
+  .gallery-plan {
+    width: 340px;
+    height: 560px;
+  }
+
+  .gallery-panel-short {
+    width: 100%;
+    min-height: 240px;
+  }
+
+  .gallery-crumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+  }
+
+  .gallery-crumb > b {
+    font-weight: var(--weight-medium);
+    color: var(--text-2);
+  }
+
+  .gallery-facts {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    row-gap: 12px;
+  }
+
+  .gallery-facts > dt {
+    color: var(--muted);
+  }
+
+  .gallery-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 2px 8px 8px;
+  }
+
+  /* What floats in the app sits where it is drawn here. */
+  .gallery .menu, .gallery .popover, .gallery .tooltip, .gallery .messages {
+    position: static;
+  }
+
+  .gallery .tooltip {
+    width: max-content;
+  }
+
+  .gallery .messages {
+    width: 404px;
+    max-width: none;
+  }
+
+  /* A sidebar is as wide as the frame makes it. */
+  .gallery-sidebar {
+    width: 224px;
+  }
+
+  /* A model's page: a tile as wide as one of eight, Details as wide as its
+     pane, the Metadata's head as wide as a reading column. */
+  .gallery-model-tile {
+    width: 132px;
+  }
+
+  .gallery-model-tile > .model-tile {
+    width: 100%;
+  }
+
+  .gallery-model-pane {
+    width: 300px;
+  }
+
+  .gallery-model-meta {
+    width: 720px;
+  }
+
+  /* A row's picture larger, beside its square in the app, in its place
+     here. */
+  .gallery-peek {
+    position: static;
+  }
+
+  /* The picture large's bar, placed on the stage in the app, placed here
+     on a window's width of its own over the window's ground. */
+  .gallery-large-bar {
+    position: relative;
+    width: 640px;
+    height: 48px;
+    background: var(--base);
+  }
+}

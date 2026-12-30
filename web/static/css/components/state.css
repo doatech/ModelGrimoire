@@ -1,0 +1,82 @@
+/* The state shapes (ui/states.js; design.md, "Colour"): each state's colour,
+   which its shape draws in, and the turn of a working circle with no end
+   known (Motion). The favourite star is here too, the one mark in a state's
+   colour that isn't a state. */
+
+@layer components {
+  .state {
+    flex: none;
+  }
+
+  /* A state's shape with its words beside it, which say the state; a
+     kind's shape and its name the same way. */
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .mark > .icon {
+    flex: none;
+    color: var(--muted);
+  }
+
+  .mark-words {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .state-working {
+    color: var(--working);
+  }
+
+  .state-checking, .state-done {
+    color: var(--done);
+  }
+
+  .state-needs-you {
+    color: var(--needs-you);
+  }
+
+  .state-waiting, .state-paused {
+    color: var(--muted);
+  }
+
+  .state-todo {
+    color: var(--faint);
+  }
+
+  .state-new {
+    color: var(--new);
+  }
+
+  .state-deletes {
+    color: var(--danger);
+  }
+
+  .state-selected {
+    color: var(--accent);
+  }
+
+  /* The tick on a filled shape is cut out of it in the ground's dark. */
+  .state-tick {
+    stroke: var(--on-main);
+  }
+
+  .state.is-turning {
+    animation: state-turn var(--duration-turn) linear infinite;
+  }
+
+  @keyframes state-turn {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  .icon-starOn {
+    color: var(--working);
+  }
+}

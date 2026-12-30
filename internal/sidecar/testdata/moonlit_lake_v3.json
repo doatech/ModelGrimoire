@@ -1,0 +1,8 @@
+{
+    "description": "Calm water at night. Trained on 40 pictures of lakes under the moon.",
+    "sd version": "SDXL",
+    "activation text": "moonlit lake,  night sky, moonlit lake",
+    "preferred weight": 0.7,
+    "negative text": "",
+    "notes": "Works best with the night prompt."
+}

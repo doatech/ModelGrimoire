@@ -1,0 +1,337 @@
+/* Windows contrast themes (forced-colors: active): docs/design.md, "Contrast
+   themes". The theme replaces every colour and drops the shadows; it paints
+   the transparent borders every control carries and keeps the outlines. This
+   layer adds what it can't know, in system colours, which it keeps where any
+   other colour would be replaced: what is chosen, the marks, the tracks, the
+   pictures' edges, the scrim gone. */
+
+@layer contrast {
+  @media (forced-colors: active) {
+    /* A bar's sheen while bytes flow lights its fill, no mark of its own: in a
+       theme it isn't drawn. */
+    .progress > .progress-value::before, .progress.is-flowing > .progress-value::after {
+      display: none;
+    }
+
+    /* Nor is what only lights: a picture's light on the page, the light the
+       pointer brings, a dot's ring, first run's. */
+    .model-light, [data-lean]::before, .rail-dot::after, .first-run::before {
+      display: none;
+    }
+
+    /* The ring, a ticked box and the other --accent marks are Highlight. */
+    :root {
+      --accent: Highlight;
+    }
+
+    /* Current, selected, chosen and on take Highlight under HighlightText,
+       unforced: the theme would set its words on a Canvas backplate. The
+       words, edges and marks inside are drawn from the tokens, so they
+       follow. */
+    .pill-tab[aria-selected="true"], .segment[aria-checked="true"], .chip[aria-pressed="true"],
+    .row[aria-selected="true"], .row.is-picked, .menu-item.is-current, .icon-button[aria-pressed="true"],
+    .search-row[aria-selected="true"], .sidebar-item[aria-current="page"], .rail-place[aria-current="page"] {
+      --text: HighlightText;
+      --text-2: HighlightText;
+      --text-3: HighlightText;
+      --muted: HighlightText;
+      --pill-text: HighlightText;
+      --count-on: HighlightText;
+      --accent-text: HighlightText;
+      --danger: HighlightText;
+      --edge: HighlightText;
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    /* A ring inside a chosen row or item is on Highlight. */
+    .row[aria-selected="true"], .row.is-picked, .menu-item.is-current, .sidebar-item[aria-current="page"] {
+      --accent: HighlightText;
+    }
+
+    /* A chosen element whose ring is drawn outside it puts the ring on
+       Canvas, which HighlightText may be: the ring is CanvasText. */
+    .pill-tab[aria-selected="true"], .segment[aria-checked="true"], .chip[aria-pressed="true"],
+    .icon-button[aria-pressed="true"], .rail-place[aria-current="page"] {
+      --accent: CanvasText;
+    }
+
+    /* The Downloads dot in the words' colour, as its tooltip says what it
+       shows, its ring an outline in its ground's; where you are, on
+       Highlight. */
+    .rail-dot {
+      forced-color-adjust: none;
+      outline: 2px solid Canvas;
+      background: CanvasText;
+    }
+
+    .rail-place[aria-current="page"] .rail-dot {
+      outline-color: Highlight;
+      background: HighlightText;
+    }
+
+    /* The place's More lies over the end of its Highlight row: a ground of
+       its own keeps its dots seen. */
+    .rail-item > .sidebar-more {
+      background: ButtonFace;
+    }
+
+    /* An icon given a colour of its own (--muted on its own, --accent-text
+       under the pointer or where you are) takes its control's words: SVG
+       keeps the colour it is given, which the theme would leave. */
+    :is(.button, .sidebar-item, .menu-item, .search-row, .model-fact, .model-collection, .settings-add) > .icon {
+      color: inherit;
+    }
+
+    /* What has a ground of its own inside a chosen one is forced again, and
+       keeps the theme's words. */
+    .tag, .select, .picture {
+      forced-color-adjust: auto;
+      --text: CanvasText;
+      --text-2: CanvasText;
+      --text-3: CanvasText;
+      --muted: CanvasText;
+      --pill-text: CanvasText;
+      color: CanvasText;
+    }
+
+    /* Tidy up's fix select is a select on a picked row too: forced again,
+       its fix's colour the theme's words; its words say the fix. */
+    .tidy-fix {
+      forced-color-adjust: auto;
+      --text-3: CanvasText;
+      --accent-text: CanvasText;
+      --danger: CanvasText;
+      color: CanvasText;
+    }
+
+    /* Boxes, radios and switches on Canvas with the theme's edge, on in
+       Highlight, so they show on a chosen row too. */
+    .box, .radio, .switch {
+      forced-color-adjust: none;
+      border-color: ButtonText;
+      background: Canvas;
+    }
+
+    .switch::after {
+      background: ButtonText;
+    }
+
+    .box:checked, .box:indeterminate, .radio:checked, .switch:checked {
+      border-color: Highlight;
+      background: Highlight;
+    }
+
+    .row[aria-selected="true"] .box:checked {
+      border-color: HighlightText;
+    }
+
+    /* A chosen radio is its Highlight ring round a Canvas centre. */
+    .radio:checked {
+      background: Canvas;
+    }
+
+    .box::after, .switch:checked::after {
+      background: HighlightText;
+    }
+
+    .box:disabled, .radio:disabled, .switch:disabled {
+      border-color: GrayText;
+    }
+
+    .switch:disabled::after {
+      background: GrayText;
+    }
+
+    /* The state shapes and the favourite star in the theme's words, their
+       shapes carrying the state; a tick cut out of a filled shape in its
+       ground, and a ticked box Highlight as the ring is. */
+    .state, .icon-starOn {
+      color: CanvasText;
+    }
+
+    .state-tick {
+      stroke: Canvas;
+    }
+
+    /* A sidebar item's state where you are is on Highlight. */
+    .sidebar-item[aria-current="page"] .state {
+      color: HighlightText;
+    }
+
+    .sidebar-item[aria-current="page"] .state-tick {
+      stroke: Highlight;
+    }
+
+    /* A busy button's working circle is a ring round a third drawn by a
+       gradient, which the theme would take away, leaving a ring whose turn
+       can't be seen: unforced, in its button's words, named (inherited,
+       they would be the words' colour before the theme replaced it). */
+    :is(.button, .icon-button)[aria-busy="true"]:has(> .icon)::before {
+      forced-color-adjust: none;
+      color: ButtonText;
+    }
+
+    .icon-button[aria-pressed="true"][aria-busy="true"]::before {
+      color: HighlightText;
+    }
+
+    :is(.button, .icon-button)[aria-disabled="true"][aria-busy="true"]::before {
+      color: GrayText;
+    }
+
+    /* A notice's dot, and a problem's in the Log, in the words' colour: the
+       words say the state (a screen reader hears "Problem"). */
+    .notice-dot, .log-line.is-problem .log-dot {
+      background: CanvasText;
+    }
+
+    .state-selected {
+      color: Highlight;
+    }
+
+    .state-selected .state-tick {
+      stroke: HighlightText;
+    }
+
+    /* Progress: the part done in Highlight on an edged track; the words
+       beside it carry the share. Deleting for good's strip in the words'
+       colour. */
+    .progress-value {
+      background: Highlight;
+    }
+
+    .progress {
+      outline: 1px solid CanvasText;
+    }
+
+    /* Storage's bars: the library's part of a drive and a part's share in
+       Highlight, as the part done of a progress bar; the drive's other files
+       in the words' colour; what is free an edged track. Their keys alike;
+       the facts beside them say the bytes. */
+    .tidy-drive-part.is-library, .tidy-drive-key.is-library, .tidy-share-fill {
+      background: Highlight;
+    }
+
+    .tidy-drive-part.is-other, .tidy-drive-key.is-other {
+      background: CanvasText;
+    }
+
+    .tidy-drive-part.is-free, .tidy-drive-key.is-free {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+
+    /* The parts map: to come an edged cell, on the way CanvasText, done
+       Highlight; its name and tooltip carry the counts. The road's rail in
+       the words' colour. */
+    .parts-cell {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+
+    .parts-cell.is-on {
+      background: CanvasText;
+    }
+
+    .parts-cell.is-done {
+      background: Highlight;
+    }
+
+    .road-rail, .plan-rail {
+      background: CanvasText;
+    }
+
+    /* A plan's step dots in the words' colour: its operation's words say
+       what it does. */
+    .plan-dot {
+      background: CanvasText;
+    }
+
+    .dialog.is-for-good::before {
+      background: CanvasText;
+    }
+
+    /* What matched in a Search result is told by its colour, which the
+       theme takes: it is underlined instead, in the words' colour (its row's
+       HighlightText where it is current), which changes no width. */
+    .search-hit {
+      text-decoration: underline;
+    }
+
+    /* What can't act now is GrayText: the theme knows only :disabled. */
+    [aria-disabled="true"] {
+      --text: GrayText;
+      --text-2: GrayText;
+      --text-3: GrayText;
+      --danger: GrayText;
+      color: GrayText;
+    }
+
+    .button[aria-disabled="true"] {
+      border-color: GrayText;
+    }
+
+    /* A group head's band is gone: a line under it sets it apart. */
+    .group-head {
+      border-bottom: 1px solid CanvasText;
+      border-radius: 0;
+    }
+
+    /* A tile with no picture is told apart by its edge alone. */
+    .tile-picture:has(> .tile-shape) {
+      border: 1px solid CanvasText;
+    }
+
+    /* The theme draws a tile's tags their edge, which needs room. */
+    .tile-tags > .tag {
+      padding: 0 5px;
+    }
+
+    /* The right pane as a sheet and the empty state's tiles are set apart by
+       their edges, shadows gone. */
+    .is-sheet-pane .pane, .empty-tile {
+      border: 1px solid CanvasText;
+    }
+
+    /* A tile's buttons and its box over its picture and the selection
+       bar's count are ringed by a shadow, which the theme drops: an outline
+       instead, which takes no room. */
+    .tile-buttons, .tile-box, .selection-what {
+      outline: 1px solid CanvasText;
+    }
+
+    /* A settings box is set apart by a shadow's line too: an outline inside
+       its edge. */
+    .settings-box {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+
+    /* Find a setting's current match is current, as an item is. */
+    .settings-match[aria-selected="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    /* Pictures as they are, inside a CanvasText edge. */
+    .picture, .picture-large-picture, .picture-large-blank, .picture-large-cover {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+
+    /* No scrim: the dialog's own edge sets it apart. */
+    .stage::backdrop {
+      background: transparent;
+    }
+
+    /* The system's scrollbar, always shown: a thumb that shows only at hover
+       is no way to find a pane that scrolls. */
+    * {
+      scrollbar-color: auto;
+    }
+  }
+}

@@ -1,0 +1,2 @@
+go test fuzz v1
+string("modelgrimoire://add?url=https%3A%2F%2Fcivitai.com%2Fmodels%2F1")

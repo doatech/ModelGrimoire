@@ -1,0 +1,63 @@
+name: Long tests
+
+# The tests too long for a pull request or a build: a 10 GB download killed
+# and resumed, and every fuzz target past its seeds. Run by hand: when
+# internal/transfer or a parser of outside input changed, and before a
+# release that has such a change. A pull request's tests kill and resume a
+# 256 MiB download, and run every fuzz target's seeds.
+on:
+  workflow_dispatch:
+    inputs:
+      fuzztime:
+        description: "How long each fuzz target runs (go test -fuzztime)"
+        default: "15s"
+
+permissions:
+  contents: read
+
+jobs:
+  long:
+    name: Linux · 10 GB kill, fuzz
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Kill a 10 GB download and resume it
+        run: |
+          # Room for the file: SDKs this job doesn't use.
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          df -h "$RUNNER_TEMP"
+          MG_KILL_SIZE=10737418240 TMPDIR="$RUNNER_TEMP" go test -count=1 -v -timeout 20m -run '^TestAKilledDownloadResumes$' ./internal/transfer
+
+      - name: Fuzz every target briefly
+        env:
+          FUZZTIME: ${{ inputs.fuzztime }}
+        run: |
+          for pkg in $(go list ./...); do
+            for target in $(go test -list '^Fuzz' "$pkg" | grep '^Fuzz' || true); do
+              echo "::group::$pkg $target"
+              go test -run '^$' -fuzz "^${target}\$" -fuzztime "$FUZZTIME" "$pkg"
+              echo "::endgroup::"
+            done
+          done
+
+      # A failing input is written to the package's testdata/fuzz, where go
+      # test reads it again: kept, it makes the failure on any machine.
+      - name: Keep the inputs that failed
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/fuzz-failures"
+          git ls-files --others --exclude-standard -- '*/testdata/fuzz/*' | xargs -r cp --parents -t "$RUNNER_TEMP/fuzz-failures"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: fuzz-failures-${{ github.sha }}
+          path: ${{ runner.temp }}/fuzz-failures
+          if-no-files-found: ignore
+          retention-days: 30

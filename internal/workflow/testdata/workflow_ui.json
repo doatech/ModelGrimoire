@@ -1,0 +1,69 @@
+{
+  "id": "6f0c2d7e-0000-4000-8000-000000000001",
+  "revision": 0,
+  "last_node_id": 9,
+  "last_link_id": 4,
+  "nodes": [
+    {"id": 1, "type": "CheckpointLoaderSimple", "pos": [0, 0], "size": [315, 98], "flags": {}, "order": 0, "mode": 0,
+     "inputs": [], "outputs": [{"name": "MODEL", "type": "MODEL", "links": [1]}, {"name": "CLIP", "type": "CLIP", "links": [2]}, {"name": "VAE", "type": "VAE", "links": null}],
+     "properties": {"Node name for S&R": "CheckpointLoaderSimple",
+       "models": [{"name": "juggernautXL_v9.safetensors", "url": "https://civitai.com/api/download/models/456194", "directory": "checkpoints",
+                   "hash": "33E58E86686F6B386C526682B5DA9228EAD4F91D994ABD4B053442DC5B42719E", "hash_type": "SHA256"}]},
+     "widgets_values": ["SDXL\\juggernautXL_v9.safetensors"]},
+    {"id": 2, "type": "LoraLoader", "pos": [350, 0], "size": [315, 126], "flags": {}, "order": 1, "mode": 4,
+     "inputs": [{"name": "model", "type": "MODEL", "link": 1}, {"name": "clip", "type": "CLIP", "link": 2}],
+     "outputs": [{"name": "MODEL", "type": "MODEL", "links": [3]}, {"name": "CLIP", "type": "CLIP", "links": [4]}],
+     "properties": {"Node name for S&R": "LoraLoader"}, "widgets_values": ["detail_tweaker_xl.safetensors", 1, 1]},
+    {"id": 3, "type": "LoraLoader", "pos": [350, 150], "size": [315, 126], "flags": {}, "order": 2, "mode": 2,
+     "inputs": [], "outputs": [], "properties": {"Node name for S&R": "LoraLoader"}, "widgets_values": ["muted_lora.safetensors", 0.8, 0.8]},
+    {"id": 4, "type": "CLIPTextEncode", "pos": [700, 0], "size": [400, 200], "flags": {}, "order": 3, "mode": 0,
+     "inputs": [{"name": "clip", "type": "CLIP", "link": 4}], "outputs": [{"name": "CONDITIONING", "type": "CONDITIONING", "links": []}],
+     "properties": {"Node name for S&R": "CLIPTextEncode"}, "widgets_values": ["a cat in a hat, embedding:EasyNegative, (embedding:SDXL\\fancy.pt:1.2)"]},
+    {"id": 5, "type": "VAELoader", "pos": [0, 150], "size": [315, 58], "flags": {}, "order": 4, "mode": 0,
+     "inputs": [], "outputs": [{"name": "VAE", "type": "VAE", "links": []}], "properties": {}, "widgets_values": ["sdxl_vae.safetensors"]},
+    {"id": 6, "type": "a1b2c3d4-0000-4000-8000-0000000000aa", "pos": [0, 300], "size": [300, 100], "flags": {}, "order": 5, "mode": 0,
+     "inputs": [], "outputs": [], "properties": {}, "widgets_values": []},
+    {"id": 7, "type": "a1b2c3d4-0000-4000-8000-0000000000cc", "pos": [0, 450], "size": [300, 100], "flags": {}, "order": 6, "mode": 4,
+     "inputs": [], "outputs": [], "properties": {}, "widgets_values": []},
+    {"id": 8, "type": "KSampler", "pos": [1150, 0], "size": [315, 262], "flags": {}, "order": 7, "mode": 0,
+     "inputs": [], "outputs": [], "properties": {"Node name for S&R": "KSampler"}, "widgets_values": [156680208700286, "randomize", 20, 7, "euler", "normal", 1]},
+    {"id": 9, "type": "SomeCustomLoader", "pos": [1150, 300], "size": [315, 60], "flags": {}, "order": 8, "mode": 0,
+     "inputs": [], "outputs": [], "properties": {}, "widgets_values": {"model": "custom_thing-Q8_0.gguf", "strength": 1}}
+  ],
+  "links": [[1, 1, 0, 2, 0, "MODEL"], [2, 1, 1, 2, 1, "CLIP"], [3, 2, 0, 8, 0, "MODEL"], [4, 2, 1, 4, 0, "CLIP"]],
+  "groups": [],
+  "definitions": {
+    "subgraphs": [
+      {"id": "a1b2c3d4-0000-4000-8000-0000000000aa", "version": 1, "name": "Flux loaders", "state": {}, "revision": 0, "config": {},
+       "inputNode": {"id": -10, "bounding": [0, 0, 120, 60]}, "outputNode": {"id": -20, "bounding": [0, 0, 120, 60]}, "inputs": [], "outputs": [], "widgets": [],
+       "nodes": [
+         {"id": 1, "type": "UNETLoader", "mode": 0, "properties": {"models": [{"name": "flux1-dev.safetensors", "url": "https://huggingface.co/black-forest-labs/FLUX.1-dev/resolve/main/flux1-dev.safetensors", "directory": "diffusion_models"}]},
+          "widgets_values": ["flux1-dev.safetensors", "default"]},
+         {"id": 2, "type": "a1b2c3d4-0000-4000-8000-0000000000bb", "mode": 0, "widgets_values": []}
+       ], "links": [], "groups": []},
+      {"id": "a1b2c3d4-0000-4000-8000-0000000000bb", "version": 1, "name": "Text encoders", "state": {}, "revision": 0, "config": {},
+       "inputs": [], "outputs": [], "widgets": [],
+       "nodes": [
+         {"id": 1, "type": "DualCLIPLoader", "mode": 0, "widgets_values": ["clip_l.safetensors", "t5xxl_fp16.safetensors", "flux", "default"]}
+       ], "links": [], "groups": []},
+      {"id": "a1b2c3d4-0000-4000-8000-0000000000cc", "version": 1, "name": "Canny", "state": {}, "revision": 0, "config": {},
+       "inputs": [], "outputs": [], "widgets": [],
+       "nodes": [
+         {"id": 1, "type": "ControlNetLoader", "mode": 0, "widgets_values": ["control_canny.safetensors"]},
+         {"id": 2, "type": "VAELoader", "mode": 0, "widgets_values": ["sdxl_vae.safetensors"]}
+       ], "links": [], "groups": []},
+      {"id": "a1b2c3d4-0000-4000-8000-0000000000dd", "version": 1, "name": "Unused", "state": {}, "revision": 0, "config": {},
+       "inputs": [], "outputs": [], "widgets": [],
+       "nodes": [
+         {"id": 1, "type": "UpscaleModelLoader", "mode": 0, "widgets_values": ["4x_ultrasharp.pth"]}
+       ], "links": [], "groups": []}
+    ]
+  },
+  "config": {},
+  "extra": {"ds": {"scale": 1, "offset": [0, 0]}},
+  "models": [
+    {"name": "ae.safetensors", "url": "https://huggingface.co/black-forest-labs/FLUX.1-dev/resolve/main/ae.safetensors", "directory": "vae"},
+    {"name": "not_a_link.safetensors", "url": "javascript:alert(1)", "directory": "loras"}
+  ],
+  "version": 0.4
+}

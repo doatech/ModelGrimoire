@@ -1,0 +1,236 @@
+/* Pictures (design.md, "Components"): cropped to fill, 28 squares in rows
+   on --radius-sm. One missing is --track-soft with the kind's shape in
+   --muted; an adult one is covered (--pill-on, no picture) until a click; a
+   model still being read has a blank square. The picture large is on the
+   stage: centred with 48 round it, never larger than its own pixels, on
+   --radius-md, the prompt it came with beside it, where it is and the close
+   along the top and a step at either edge. */
+
+@layer components {
+  .picture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    background: var(--track-soft);
+    color: var(--muted);
+    overflow: hidden;
+  }
+
+  .picture > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .picture.is-covered {
+    background: var(--pill-on);
+  }
+
+  .picture.is-covered > img {
+    visibility: hidden;
+  }
+
+  /* The picture large has the window, 48 in, over --scrim-deep, which
+     hides the page so the picture is seen as it is. */
+  .stage:has(> .picture-large) {
+    justify-content: center;
+    padding: 48px;
+  }
+
+  .stage:has(> .picture-large)::backdrop {
+    background: var(--scrim-deep);
+  }
+
+  /* The picture and what it came with, 24 apart, centred. What sits along
+     the layer's edges (the bar, the steps) is placed on the stage, the
+     figure placing nothing, so it stays clear of the picture whatever its
+     size, and a click between them is beside the picture. */
+  .picture-large {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex: none;
+    max-width: 100%;
+    max-height: 100%;
+    margin: 0;
+    border-radius: var(--radius-md);
+  }
+
+  .picture-large:focus-visible {
+    outline-offset: 4px;
+  }
+
+  .picture-large-frame {
+    display: flex;
+    flex: none;
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .picture-large-picture {
+    display: block;
+    max-width: calc(100vw - 96px);
+    max-height: calc(100vh - 96px);
+    border-radius: var(--radius-md);
+    background: var(--track-soft);
+  }
+
+  .picture-large-blank, .picture-large-cover {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: min(420px, calc(100vw - 96px));
+    aspect-ratio: 3 / 4;
+    max-height: calc(100vh - 96px);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--track-soft);
+    color: var(--muted);
+  }
+
+  /* Beside the prompt, the picture has what the 320 panel and the gap
+     leave. */
+  .picture-large.has-info .picture-large-picture {
+    max-width: calc(100vw - 96px - 344px);
+  }
+
+  .picture-large.has-info :is(.picture-large-blank, .picture-large-cover) {
+    width: min(420px, calc(100vw - 96px - 344px));
+  }
+
+  .picture-large-cover {
+    background: var(--pill-on);
+    color: var(--text-3);
+    cursor: pointer;
+  }
+
+  .picture-large-cover > :first-child {
+    font-weight: var(--weight-medium);
+  }
+
+  /* Along the top, 48 tall: where it is ("2 of 11") in --text-3, then
+     Show first, Hide the prompt and the 28 close at the right. Only its
+     buttons take the pointer. */
+  .picture-large-bar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 10px 0 20px;
+    pointer-events: none;
+  }
+
+  .picture-large-bar > :is(.button, .icon-button) {
+    pointer-events: auto;
+  }
+
+  .picture-large-count {
+    flex: 1 1 auto;
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--text-3);
+  }
+
+  /* A step at either edge of the layer, 10 in, in the 48 round the
+     picture. */
+  .picture-large-step {
+    position: absolute;
+    top: calc(50% - 14px);
+    border-radius: var(--radius-full);
+    background: var(--raised);
+    box-shadow: var(--shadow-tip);
+  }
+
+  .picture-large-step:hover {
+    background: var(--pill-on);
+  }
+
+  .picture-large-step.is-back {
+    left: 10px;
+  }
+
+  .picture-large-step.is-on {
+    right: 10px;
+  }
+
+  /* What the picture came with: a 320 panel on --raised, as tall as it
+     needs up to the window's 48 in, its words scrolling over its foot's
+     Copy prompt and Copy all. Each part a label in --muted over its words
+     in --text-2; the settings a 112 label and its value in --text-3. */
+  .picture-large-info {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    width: 320px;
+    max-height: calc(100vh - 96px);
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    background: var(--raised);
+    box-shadow: var(--shadow-pop);
+  }
+
+  .picture-large-info-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: 16px;
+    min-height: 0;
+    padding: 16px 8px 16px 16px;
+  }
+
+  .picture-large-info-head {
+    margin: 0 0 4px;
+    font: var(--type-label);
+    font-weight: var(--weight-medium);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .picture-large-info-words {
+    margin: 0;
+    color: var(--text-2);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .picture-large-settings {
+    margin: 0;
+  }
+
+  .picture-large-setting {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 2px 0;
+  }
+
+  .picture-large-setting > dt {
+    flex: 0 0 112px;
+    color: var(--muted);
+  }
+
+  .picture-large-setting > dd {
+    min-width: 0;
+    margin: 0;
+    color: var(--text-3);
+    overflow-wrap: anywhere;
+  }
+
+  .picture-large-info-foot {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
+  }
+}

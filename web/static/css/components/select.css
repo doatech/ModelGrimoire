@@ -1,0 +1,45 @@
+/* Selects (design.md, "Components"): in a form, a field with a chevron at
+   its right; in a row, a popover or the add box, a small pill with its
+   chevron (a .button). Their list is a menu (menu.css). */
+
+@layer components {
+  .select {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: var(--field-h);
+    padding: 0 9px;
+    border-color: var(--edge);
+    border-radius: var(--radius-md);
+    background: var(--field);
+    color: var(--text-2);
+    text-align: left;
+  }
+
+  .select-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .select > .icon {
+    flex: none;
+    color: var(--muted);
+  }
+
+  .select:hover {
+    border-color: var(--text-3);
+  }
+
+  .select[aria-expanded="true"] {
+    border-color: var(--accent);
+  }
+
+  .select[aria-disabled="true"] {
+    border-color: var(--line);
+    color: var(--faint);
+  }
+}

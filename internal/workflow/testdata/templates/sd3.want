@@ -1,0 +1,5 @@
+sd3.5_medium.safetensors | checkpoint | link | huggingface.co
+clip_g.safetensors | text_encoder | missing | -
+clip_l.safetensors | text_encoder | here | text_encoders/clip_l.safetensors
+t5xxl_fp8_e4m3fn_scaled.safetensors | text_encoder | link | huggingface.co
+easynegative | embedding | here | embeddings/easynegative.safetensors

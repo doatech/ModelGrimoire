@@ -1,0 +1,21 @@
+// The site's hosting: Cloudflare serves this folder, and worker.js sends the other names to
+// modelgrimoire.app. A deploy also makes the names' DNS records and certificates.
+{
+  "name": "modelgrimoire-site",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    // Only pages go through worker.js; the files they load are served directly, which is free.
+    "run_worker_first": ["/", "/index*", "/credits*"]
+  },
+  "routes": [
+    { "pattern": "modelgrimoire.app", "custom_domain": true },
+    { "pattern": "www.modelgrimoire.app", "custom_domain": true },
+    { "pattern": "modelgrimoire.com", "custom_domain": true },
+    { "pattern": "www.modelgrimoire.com", "custom_domain": true }
+  ]
+}

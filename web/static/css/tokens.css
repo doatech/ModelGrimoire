@@ -1,0 +1,132 @@
+/* The layer order, then every value design.md's "Visual language" names, as
+   it names them (docs/frontend.md, "Layers" and "Colour"). The only file with
+   raw values. Dark only: one value each. */
+
+@layer reset, tokens, base, components, places, motion, contrast;
+
+@layer tokens {
+  :root {
+    color-scheme: dark;
+
+    /* Colour */
+    --base: #090909;
+    --panel: #131313;
+    --raised: #1E1E1E;
+    --add: #171717;
+    --add-well: #1F1F1F;
+    --pill: #1B1B1B;
+    --pill-hover: #242424;
+    --pill-on: #2C2C2C;
+    --main: #E8E8E8;
+    --on-main: #090909;
+    --main-hover: #FAFAFA;
+    --main-press: #CDCDCD;
+    --text: #F7F7F7;
+    --text-2: #E3E3E3;
+    --text-3: #CFCFCF;
+    --pill-text: #A1A1A1;
+    --count-on: #B9B9B9;
+    --muted: #959595;
+    --faint: #686868;
+    --accent: #6E8BFF;
+    --accent-text: #9FB1FF;
+    --switch-on: #5E6AD2;
+    --working: #E2B33C;
+    --done: #7BC96F;
+    --needs-you: #F2994A;
+    --new: #2EB8CC;
+    --danger: #F0857A;
+
+    /* Washes, lines and fills: a colour at its share, over the ground */
+    --accent-wash: rgb(110 139 255 / 12%);
+    --accent-wash-soft: rgb(110 139 255 / 8%);
+    --danger-wash: rgb(240 133 122 / 12%);
+    --danger-press: rgb(240 133 122 / 20%);
+    --danger-edge: rgb(240 133 122 / 50%);
+    --needs-you-edge: rgb(242 153 74 / 55%);
+    --edge: rgb(255 255 255 / 40%);
+    --edge-soft: rgb(255 255 255 / 25%);
+    --line: rgb(255 255 255 / 7%);
+    --line-soft: rgb(255 255 255 / 5%);
+    --hover: rgb(255 255 255 / 5%);
+    --ghost-hover: rgb(255 255 255 / 6%);
+    --ghost-press: rgb(255 255 255 / 10%);
+    --field: rgb(255 255 255 / 4%);
+    --segments: rgb(255 255 255 / 5%);
+    --notice: rgb(255 255 255 / 3%);
+    --group-head: rgb(255 255 255 / 3.5%);
+    --box: rgb(255 255 255 / 2.5%);
+    --track: rgb(255 255 255 / 10%);
+    --track-soft: rgb(255 255 255 / 6%);
+    --part-on: rgb(207 207 207 / 45%);
+    --scrim: rgb(9 9 9 / 55%);
+    --scrim-strong: rgb(9 9 9 / 72%);
+    --scrim-deep: rgb(9 9 9 / 96%);
+    --done-wash: rgb(123 201 111 / 12%);
+    --sheen: rgb(255 255 255 / 45%);
+    --shine: rgb(255 255 255 / 16%);
+
+    /* Type: weight, size / line and family, as font's shorthand. A step that
+       names two weights is set at 400; --weight-medium is the element's own
+       weight, never a state's. */
+    --type-title: 590 24px/32px "Inter", system-ui, sans-serif;
+    --type-heading: 590 17px/24px "Inter", system-ui, sans-serif;
+    --type-reading: 400 15px/24px "Inter", system-ui, sans-serif;
+    --type-place: 510 14px/20px "Inter", system-ui, sans-serif;
+    --type-body: 400 13px/16px "Inter", system-ui, sans-serif;
+    --type-label: 400 12px/16px "Inter", system-ui, sans-serif;
+    --type-mono: 400 12px/16px "JetBrains Mono", ui-monospace, Consolas, monospace;
+    --weight-medium: 510;
+    --weight-strong: 590;
+
+    /* Space and size */
+    --rail-w: 48px;
+    --side-w: 240px;
+    --inset: 8px;
+    --bar-h: 48px;
+    --pill-h: 28px;
+    --pill-small-h: 24px;
+    --tag-h: 22px;
+    --field-h: 32px;
+    /* A group head's 36 between its two 1 px lines, as every board draws it. */
+    --group-h: 38px;
+    --row-h: 44px;
+    --row-compact-h: 36px;
+    --log-row-h: 26px;
+    --gutter-side: 8px;
+    --gutter-row: 16px;
+    --gutter-pane: 20px;
+    --gutter-page: 40px;
+
+    /* Shape and depth */
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-box: 10px;
+    --radius-lg: 12px;
+    --radius-panel: 12px;
+    --radius-dialog: 14px;
+    --radius-add-well: 15px;
+    --radius-add: 21px;
+    --radius-full: 9999px;
+    --ring-pill: 0 0 0 0.5px rgb(255 255 255 / 12%);
+    --ring-pill-on: 0 0 0 0.5px rgb(255 255 255 / 14%);
+    --ring-tag: 0 0 0 0.5px rgb(255 255 255 / 11%);
+    --shadow-pop: 0 0 0 0.5px rgb(255 255 255 / 16%), 0 16px 48px rgb(0 0 0 / 60%);
+    --shadow-tip: 0 0 0 0.5px rgb(255 255 255 / 16%), 0 4px 12px rgb(0 0 0 / 50%);
+    --shadow-dialog: 0 0 0 0.5px rgb(255 255 255 / 16%), 0 24px 64px rgb(0 0 0 / 70%);
+
+    /* Motion */
+    --duration-fast: 100ms;
+    --duration-base: 160ms;
+    --duration-slow: 200ms;
+    --duration-move: 240ms;
+    --duration-turn: 800ms;
+    --duration-moment: 1600ms;
+    --duration-drift: 24s;
+    --message-life: 6s;
+    --delay-progress: 400ms;
+    --delay-step: 20ms;
+    --ease-out: cubic-bezier(.2, 0, 0, 1);
+  }
+}

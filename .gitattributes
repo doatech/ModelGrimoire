@@ -1,0 +1,7 @@
+# LF everywhere, so gofmt and the tests see the same bytes on Windows.
+* text=auto eol=lf
+
+*.woff2 binary
+*.png binary
+*.ico binary
+*.syso binary

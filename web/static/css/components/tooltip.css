@@ -1,0 +1,33 @@
+/* Tooltips (design.md, "Components"): 24 tall, 8 in, on --pill-on, its
+   words in --text-2; 6 below their control, or above where there is no
+   room; a name cut short shown whole, wrapping at 280. A key that does the
+   control's action follows its name, 8 after it, in --muted. */
+
+@layer components {
+  .tooltip {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    max-width: 280px;
+    min-height: var(--pill-small-h);
+    padding: 3px 7px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--pill-on);
+    box-shadow: var(--shadow-tip);
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+    pointer-events: none;
+  }
+
+  .tooltip-key {
+    margin-left: 8px;
+    color: var(--muted);
+  }
+
+  .tooltip[popover]:not(:popover-open) {
+    display: none;
+  }
+}

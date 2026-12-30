@@ -1,0 +1,2 @@
+sd_xl_base_1.0 | checkpoint | here | checkpoints/sd_xl_base_1.0.safetensors
+easynegative | embedding | here | embeddings/easynegative.safetensors

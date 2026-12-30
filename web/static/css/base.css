@@ -1,0 +1,207 @@
+/* The reset, type on elements, the focus ring, targets, the pointer and
+   selection rules, scrollbars (docs/frontend.md, "CSS"; design.md, "Visual
+   language"). */
+
+@layer reset {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body, h1, h2, h3, h4, p, ul, ol, li, dl, dd, figure, pre {
+    margin: 0;
+    padding: 0;
+  }
+
+  ul, ol {
+    list-style: none;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+
+  /* Every control carries a 1 px border at rest, transparent, so Invalid and
+     a contrast theme can paint it without a size changing. */
+  button, input, select, textarea {
+    margin: 0;
+    border: 1px solid transparent;
+  }
+
+  button {
+    background: none;
+    padding: 0;
+  }
+
+  img, svg {
+    display: block;
+  }
+
+  dialog {
+    padding: 0;
+    border: 0;
+    color: inherit;
+    max-width: none;
+    max-height: none;
+  }
+
+  [hidden] {
+    display: none;
+  }
+}
+
+@layer base {
+  /* Inter, the variable font: weights 400, 510 and 590 come from its wght
+     axis. JetBrains Mono, variable too, for file names, paths, hashes, the
+     query, metadata and the log. Both ship inside the exe. */
+  @font-face {
+    font-family: "Inter";
+    src: url("../fonts/Inter.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: block;
+  }
+
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url("../fonts/JetBrainsMono.woff2") format("woff2");
+    font-weight: 100 800;
+    font-style: normal;
+    font-display: block;
+  }
+
+  /* Inter's cv01 (the alternate one) and ss03 (round quotes and commas),
+     named for Inter alone: the mono face has features of its own under the
+     same tags. The motion layer puts them on every element, as a
+     component's font shorthand resets them. */
+  @font-feature-values Inter {
+    @character-variant {
+      alternate-one: 1;
+    }
+
+    @styleset {
+      round-quotes: 3;
+    }
+  }
+
+  /* Letter spacing −1 % at 13, the body's size. */
+  html {
+    font: var(--type-body);
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    color: var(--text);
+    background: var(--base);
+  }
+
+  code, pre, samp, .mono {
+    font: var(--type-mono);
+    letter-spacing: normal;
+  }
+
+  /* A desktop app, not a page: what acts isn't selected by a drag; what a
+     person reads or would copy is, a field and a .selectable container. What
+     acts inside one stays out of it. */
+  body {
+    min-height: 100vh;
+    user-select: none;
+  }
+
+  input, textarea, .selectable {
+    user-select: text;
+  }
+
+  .selectable :is(button, [role="button"], [role="tab"], [role="option"], [role="row"], [role="treeitem"],
+    [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], label, select, summary) {
+    user-select: none;
+  }
+
+  /* Whatever acts on a click shows the pointer; what can't act now the
+     arrow; a field keeps its caret. */
+  button, [role="button"], a[href], label, select, summary,
+  input[type="checkbox"], input[type="radio"], [role="tab"], [role="option"], [role="switch"],
+  [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="treeitem"] {
+    cursor: pointer;
+  }
+
+  :disabled, [aria-disabled="true"] {
+    cursor: default;
+  }
+
+  /* Nothing a pointer can press is smaller than 24 × 24. A 14 box or radio
+     is pressed through its label, which its component makes the target. */
+  button, select, [role="button"], [role="tab"], [role="option"], [role="switch"],
+  [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"] {
+    min-width: 24px;
+    min-height: 24px;
+  }
+
+  /* The ring: 2 px --accent, 2 px out, when the browser says focus is seen
+     (a key, never a press). Inset where it would be clipped, by the
+     component; a field shows it on any focus, on its edge. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* None until the first key (is-keyless, ui/focus.js): Chrome counts focus
+     a script gives before any input as seen, so the row the app focuses on
+     opening would read as chosen to someone using the pointer. As specific
+     as the ring and after it; a field's, below, is more. */
+  :where(.is-keyless) :focus-visible {
+    outline: none;
+  }
+
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="file"], [type="color"]):focus,
+  textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  ::selection {
+    background: var(--accent-wash);
+    color: var(--text);
+  }
+
+  /* Pinned to the top so it never adds to the page's height. */
+  .visually-hidden {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Scrollbars are thin, on the surface's own ground; the thumb shows, at
+     once, while the pointer is over the pane or it scrolls. --thumb is
+     registered so it isn't inherited: a pane under the pointer shows its own
+     thumb, not every pane inside it. */
+  @property --thumb {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: transparent;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--thumb) transparent;
+  }
+
+  :hover, .is-scrolling {
+    --thumb: var(--edge-soft);
+  }
+
+  /* A pane that scrolls: the one class that makes one. It keeps the room for
+     its bar, so nothing in it moves when the bar comes or goes. */
+  .scrolls {
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+}

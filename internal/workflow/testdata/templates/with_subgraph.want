@@ -1,0 +1,5 @@
+easynegative | embedding | here | embeddings/easynegative.safetensors
+flux1-dev.safetensors | diffusion_model | here | diffusion_models/flux1-dev.safetensors
+clip_l.safetensors | text_encoder | here | text_encoders/clip_l.safetensors
+t5xxl_fp16.safetensors | text_encoder | here | text_encoders/t5xxl_fp16.safetensors
+ae.safetensors | vae | here | vae/FLUX/ae.safetensors

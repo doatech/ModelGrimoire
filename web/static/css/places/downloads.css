@@ -1,0 +1,548 @@
+/* Downloads (design.md, "Downloads"; the Downloads, ChooseFolder and Log
+   boards): the queue's summary, the rows of each state, the
+   download's pane, the Log's mono lines, Cancel's choices and the Limits'
+   popovers. Everything else is the components'. */
+
+@layer places {
+  /* The summary's facts: the total speed keeps a width of its own,
+     right-aligned, so it doesn't move as its figure changes. */
+  .queue-speed {
+    min-width: 76px;
+    text-align: right;
+  }
+
+  .download-list, .log-list {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .download-nothing {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* Where focus waits when there is nothing to list: the line's words, the
+     ring round them alone. */
+  .download-nothing .rows-none > [tabindex="-1"]:focus-visible {
+    border-radius: var(--radius-xs);
+    outline-offset: 2px;
+  }
+
+  /* An empty queue: Empty, and under it, in its column, the last few
+     downloads that finished, each a row that opens its model. */
+  .download-idle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 32px;
+  }
+
+  .download-idle > .empty {
+    flex: none;
+    width: 100%;
+    padding: 0;
+  }
+
+  .download-recent {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 392px;
+    margin-top: 40px;
+  }
+
+  .download-recent-head {
+    padding: 0 16px 8px;
+    font: var(--type-label);
+    font-weight: var(--weight-medium);
+    color: var(--muted);
+  }
+
+  .download-recent-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .download-recent-row {
+    margin-left: 0;
+    padding-left: 16px;
+    text-align: left;
+  }
+
+  .download-recent-row > .row-date {
+    width: auto;
+  }
+
+  .download-reading {
+    padding: 14px 16px;
+    color: var(--muted);
+  }
+
+  /* A download's row: the picture, the name (whole while there is room),
+     what it says, then its state's end: a 96 bar with its percentage and a
+     28 Pause or Resume, the small pill that answers what it needs, or its
+     size. */
+  .download-row {
+    padding-right: 8px;
+  }
+
+  .download-row .row-name {
+    flex: 0 1 auto;
+    max-width: 45%;
+  }
+
+  .download-row-end {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: none;
+  }
+
+  .download-row-end:empty {
+    display: none;
+  }
+
+  .download-row-bar {
+    width: 96px;
+  }
+
+  .download-row-pct {
+    flex: none;
+    width: 32px;
+    text-align: right;
+    color: var(--text-3);
+  }
+
+  .download-row-button {
+    color: var(--muted);
+  }
+
+  /* One paused partway: its bar and percentage in --muted, as its head's
+     two bars are; it says no words of its own. */
+  .download-row.is-paused .progress-value {
+    background: var(--muted);
+  }
+
+  .download-row.is-paused .download-row-pct {
+    color: var(--muted);
+  }
+
+  .download-row .row-size {
+    margin-right: 8px;
+  }
+
+  .download-row.is-downloading .row-size, .download-row.is-needs .row-size {
+    margin-right: 0;
+  }
+
+  /* The row shown in the pane. */
+  .download-row.is-chosen {
+    background: var(--hover);
+  }
+
+  /* Where a dragged row lands: a 2 --accent line between rows. */
+  .download-drop-line {
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 8px;
+    z-index: 1;
+    height: 2px;
+    border-radius: var(--radius-full);
+    background: var(--accent);
+    pointer-events: none;
+  }
+
+  /* The download: 280 to 320 (280 beside a list of usual width), 20 in; its 36 picture, the name, what it is;
+     the percentage at --type-title over the bar and its speed; Parts and
+     Steps under their labels; what it can do at its foot. */
+  .download-pane {
+    flex: 1 0 280px;
+    max-width: 320px;
+    gap: 0;
+    /* 20 in; on the right the scrollbar's kept room (a thin bar, 10) is
+       half of it, so the pane's words and its foot end 20 from its edge. */
+    padding: 20px calc(var(--gutter-pane) - 10px) 20px 20px;
+  }
+
+  .is-sheet-pane .download-pane {
+    max-width: calc(100% - 48px);
+  }
+
+  .download-pane-picture > .picture {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+  }
+
+  .download-pane > .pane-head {
+    margin-top: 12px;
+  }
+
+  .download-pane .pane-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+  }
+
+  .download-pane-kind {
+    margin-top: 2px;
+    color: var(--muted);
+  }
+
+  .download-pane-how {
+    display: flex;
+    flex-direction: column;
+    margin-top: 20px;
+  }
+
+  .download-pane-figures {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .download-pane-pct {
+    font: var(--type-title);
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .download-pane-amount, .download-pane-left, .download-pane-words {
+    color: var(--muted);
+  }
+
+  .download-pane-how > .progress {
+    margin-top: 6px;
+  }
+
+  .download-pane-left, .download-pane-words {
+    margin-top: 8px;
+  }
+
+  /* A running one's speed and time left as a pair, as the figures above
+     them are: the speed at the left, the time left at the right, each on
+     one line. */
+  .download-pane-left.is-running .row-facts {
+    justify-content: space-between;
+  }
+
+  .download-pane-left.is-running .row-fact + .row-fact {
+    max-width: none;
+  }
+
+  .download-pane-left.is-running .row-fact-words {
+    white-space: nowrap;
+  }
+
+  /* The figures and the bar may be gone (nothing downloaded yet): the
+     line under them starts where they would. */
+  .download-pane-how.is-unstarted > .download-pane-left {
+    margin-top: 0;
+  }
+
+  /* The name takes up to two lines before it is cut: a title at its end;
+     a file's name, cut in the middle to what two lines hold (pane.js),
+     breaks anywhere, so its first line is full and its end shows. */
+  .download-pane .pane-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+
+  .download-pane .pane-title.is-file {
+    word-break: break-all;
+  }
+
+  .download-pane-ext {
+    white-space: nowrap;
+  }
+
+  .download-section {
+    display: flex;
+    flex-direction: column;
+    margin-top: 20px;
+  }
+
+  .download-section-label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    align-self: flex-start;
+    height: 28px;
+    margin: 0 0 4px -8px;
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .download-section-label:hover {
+    color: var(--text-2);
+  }
+
+  .download-section-caret {
+    display: flex;
+  }
+
+  .download-section-label[aria-expanded="false"] .download-section-caret {
+    transform: rotate(-90deg);
+  }
+
+  .download-pane-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 20px;
+  }
+
+  .download-pane-gap {
+    flex: 1 1 auto;
+  }
+
+  /* Open its page and Show in folder: a 28 pill round the icon. */
+  .download-pane-icon {
+    border-radius: var(--radius-full);
+    background: var(--pill);
+    box-shadow: var(--ring-pill);
+    color: var(--text-3);
+  }
+
+  .download-pane-icon:hover {
+    background: var(--pill-hover);
+    color: var(--text);
+  }
+
+  .download-pane-cancel {
+    color: var(--danger);
+  }
+
+  .download-pane-cancel:hover {
+    background: var(--danger-wash);
+    color: var(--danger);
+  }
+
+  /* The Log: mono lines on 26 rows, 16 in and 16 apart, in columns: the
+     time (64), the site (128), a 6 dot for a problem, the name (240; none
+     while no line shown has one), what happened and its attributes; 4
+     clear above the first line and 12 below the last (log.js tells the
+     list of the 4). */
+  .log-list {
+    padding: 4px 0 12px;
+  }
+
+  .log-line {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: var(--log-row-h);
+    padding: 0 16px;
+    font: var(--type-mono);
+    letter-spacing: normal;
+    white-space: nowrap;
+  }
+
+  .log-line:hover {
+    background: var(--hover);
+  }
+
+  .log-line:focus-visible {
+    border-radius: var(--radius-sm);
+    outline-offset: -2px;
+  }
+
+  .log-time, .log-host {
+    flex: none;
+    color: var(--muted);
+  }
+
+  .log-time {
+    width: 64px;
+  }
+
+  .log-host {
+    width: 128px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .log-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+  }
+
+  .log-line.is-problem .log-dot {
+    background: var(--needs-you);
+  }
+
+  /* The name it is about, 240, cut in the middle so a file's extension
+     shows; empty for the app's own lines, so the columns stay put, and
+     gone while no line shown has one. */
+  .log-name {
+    display: flex;
+    flex: none;
+    width: 240px;
+    white-space: pre;
+    color: var(--text-3);
+  }
+
+  .log-list.is-nameless .log-name {
+    display: none;
+  }
+
+  .log-name-start {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .log-name-end {
+    flex: none;
+  }
+
+  /* What happened, in --text-3 (a problem's in --text), then its
+     attributes in --muted, 12 apart. */
+  .log-text {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-3);
+  }
+
+  /* What happened keeps its room; the attributes after it give way. */
+  .log-message {
+    flex: none;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .log-line.is-problem .log-message {
+    color: var(--text);
+  }
+
+  .log-text > .row-facts {
+    flex: 0 1 auto;
+    color: var(--muted);
+  }
+
+  .log-text .row-fact + .row-fact {
+    flex-shrink: 1;
+    max-width: none;
+  }
+
+  /* A line opened shows it whole: the name and what happened wrap,
+     breaking anywhere, each attribute after the last where it fits; its
+     first line stays where it was, the time and the site beside it. */
+  .log-line.is-open {
+    align-items: flex-start;
+    height: auto;
+    min-height: var(--log-row-h);
+    padding-top: 5px;
+    padding-bottom: 5px;
+    white-space: normal;
+  }
+
+  .log-line.is-open .log-dot {
+    margin-top: 5px;
+  }
+
+  .log-line.is-open .log-name {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .log-list.is-nameless .log-line.is-open .log-name {
+    display: none;
+  }
+
+  .log-line.is-open .log-text {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    row-gap: 0;
+  }
+
+  .log-line.is-open .log-text > .row-facts {
+    display: contents;
+  }
+
+  .log-line.is-open .log-message, .log-line.is-open .log-text .row-fact {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .log-line.is-open .log-message, .log-line.is-open .log-text .row-fact-words {
+    overflow: visible;
+  }
+
+  /* Cancel: two radio rows, each its words over a line in --muted. */
+  .cancel-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px 8px 8px;
+  }
+
+  .cancel-choices .choice {
+    align-items: flex-start;
+  }
+
+  .cancel-choices .choice-words {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .cancel-choice {
+    color: var(--text);
+  }
+
+  .cancel-hint {
+    color: var(--muted);
+  }
+
+  .cancel-file {
+    font: var(--type-mono);
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* A Limits row's popover: its control as Settings › Downloads has it. */
+  .limit-popover {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 7px;
+  }
+
+  .limit-title {
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .limit-hours {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .limit-reason {
+    color: var(--danger);
+  }
+}

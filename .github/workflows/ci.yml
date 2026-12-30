@@ -1,0 +1,76 @@
+name: CI
+
+# A pull request that is ready runs it, and nothing reaches main but through
+# one (docs/conventions.md, "Git"). A draft runs nothing:
+# work is pushed to a draft and marked ready once it passes locally. A pull
+# request that changes only docs, the scripts, the site or the agents' settings runs
+# nothing either: GitHub holds paths-ignore against the whole pull request,
+# not the push, so a docs push to a ready pull request that also holds code
+# runs like any other. The one test that reads the docs (a token's row in
+# design.md) is in `go test -short`, which every commit runs first.
+#
+# Linux runs everything; Windows, its packages and the exe, has a workflow of
+# its own that runs only when the Go code changes (ci-windows.yml). The long
+# tests, the budgets and govulncheck have workflows of their own; the race
+# detector, several times slower, runs before each build (release.yml). The
+# build cache a pull request starts from is main's (warm.yml).
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+      - "scripts/**"
+      - "site/**"
+      - ".claude/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A draft's run, which skips its jobs, has a group of its own: a push and
+# Ready for review a second apart would have it cancel the ready run.
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event.pull_request.draft && 'draft' || 'ready' }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux · lint, tests
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # The cache comes back with its first build's times, and Go deletes
+      # what a run's first command doesn't use once that is 5 days old (a
+      # trim, at most daily): a trim noted as just made keeps it whole.
+      - name: Keep the build cache whole
+        run: d="$(go env GOCACHE)" && mkdir -p "$d" && date +%s > "$d/trim.txt"
+
+      - name: Formatting
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+
+      - name: Modules
+        run: |
+          go mod verify
+          go mod tidy -diff
+
+      - name: Vet
+        run: |
+          go vet ./...
+          GOOS=windows go vet ./...
+
+      - name: Staticcheck
+        run: |
+          go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
+          "$(go env GOPATH)/bin/staticcheck" ./...
+          GOOS=windows "$(go env GOPATH)/bin/staticcheck" ./...
+
+      - name: Tests
+        run: go test -count=1 ./...

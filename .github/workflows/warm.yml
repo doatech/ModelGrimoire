@@ -1,0 +1,74 @@
+name: Warm the build cache
+
+# A run on a pull request or a tag starts from a cache of its own branch's or
+# main's, and CI runs on pull requests alone, so main had none: each pull
+# request built everything, SQLite's translation to Go first, before its
+# first test. This builds on main what CI and a release build, and setup-go
+# keeps it for both OSes under a key of go.mod (which names the Go).
+#
+# A cache unused for 7 days is dropped, and setup-go saves only on a miss of
+# its key: so this runs when go.mod or go.sum change on main, and weekly. A
+# week whose cache is there only restores it, which keeps it, and builds
+# nothing. So the cache's entries keep their first build's times, which Go
+# would trim at 5 days: the jobs that restore it note a trim as just made
+# first ("Keep the build cache whole").
+on:
+  push:
+    branches: [main]
+    paths: ["go.mod", "go.sum", ".github/workflows/warm.yml"]
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: warm
+  cancel-in-progress: false
+
+jobs:
+  linux:
+    name: Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        id: go
+        with:
+          go-version-file: go.mod
+      # CI's vet, staticcheck and test binaries, and the release's with -race;
+      # built, not run.
+      - name: Build what CI and a release build
+        if: steps.go.outputs.cache-hit != 'true'
+        run: |
+          go vet ./...
+          GOOS=windows go vet ./...
+          go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
+          go test -c -o "$RUNNER_TEMP/tests/" ./...
+          go test -race -c -o "$RUNNER_TEMP/race/" ./...
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        id: go
+        with:
+          go-version-file: go.mod
+      # CI on Windows's test binaries and exe, and the release's; built, not run.
+      - name: Build what CI on Windows and a release build
+        if: steps.go.outputs.cache-hit != 'true'
+        run: |
+          go test -c -o "$RUNNER_TEMP/tests/" ./...
+          CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o "$RUNNER_TEMP/ModelGrimoire.exe" ./cmd/modelgrimoire

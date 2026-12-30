@@ -1,0 +1,840 @@
+/* The Library (design.md, "Library"): the bar's pin, More and the List and
+   Pictures switches; the tab row's base models and the filters' pills; the
+   rows' list, the Pictures view's tiles, the scan's "Scanning now", the
+   selection bar; Display options and Filter; the dialogs' rows; the rename
+   field; the drag chip. */
+
+@layer places {
+  /* The bar. The pin is filled in --text once the item is pinned to the
+     sidebar's first group: --working's yellow is the favourite star's, and
+     pinning isn't Favourites. The switch shown is --text, the other
+     --muted. */
+  .library-pin.is-on {
+    color: var(--text);
+  }
+
+  .library-pin.is-on path {
+    fill: currentColor;
+  }
+
+  .library-more {
+    margin-left: -8px;
+  }
+
+  /* With no pin (a collection), More keeps its gap from the name. */
+  .library-pin[hidden] + .library-more {
+    margin-left: 0;
+  }
+
+  .library-layout + .library-layout {
+    margin-left: -8px;
+  }
+
+  .library-scan {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .library-scan > .progress {
+    width: 120px;
+    margin: 0 4px 0 2px;
+  }
+
+  /* How far a job is that its words don't say, after the bar. */
+  .library-work-count {
+    color: var(--muted);
+  }
+
+  .library-work-count:empty {
+    display: none;
+  }
+
+  /* The tab row: the base models' pills, then each filter as a pill of its
+     own (its key in --muted, its value in --text, a × to take it out). Kept
+     clear of Filter and Display: the base models give way first, then the
+     filters, and either scrolls sideways with no bar, as pill tabs do. */
+  .library-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+
+  .library-tabs > .pill-tabs-wrap {
+    flex: 0 1000 auto;
+  }
+
+  .library-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 0 1 auto;
+    /* Room for the focus ring, which the scroller would clip. */
+    margin: -4px;
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    height: var(--pill-h);
+    padding: 0 2px 0 10px;
+    border-radius: var(--radius-full);
+    background: var(--pill);
+    box-shadow: var(--ring-pill);
+    font: var(--type-label);
+    letter-spacing: normal;
+    white-space: nowrap;
+  }
+
+  .filter-pill-key {
+    color: var(--muted);
+  }
+
+  .filter-pill-value {
+    font-weight: var(--weight-medium);
+    color: var(--text);
+  }
+
+  .filter-pill-remove {
+    border-radius: var(--radius-full);
+  }
+
+  /* Filter by name, left of Filter: a 28 field shaped as a pill, the search
+     icon, the words in --text-2 and the placeholder in --muted. In a narrow
+     row it gives way first, from 200 to the least that shows its
+     placeholder whole, before the base models and the filters. */
+  .library-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 1000 200px;
+    min-width: 128px;
+    margin-left: auto;
+    height: var(--pill-h);
+    padding: 0 9px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-full);
+    background: var(--field);
+    color: var(--muted);
+    cursor: text;
+  }
+
+  .library-name:focus-within {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  .library-name > .icon {
+    flex: none;
+  }
+
+  .library-name + .panel-tools {
+    margin-left: 0;
+  }
+
+  .library-name-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--text-2);
+    outline: none;
+  }
+
+  .library-name-input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  /* The rows' list: it scrolls under the bar and the tab row. */
+  .library-list {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    container-type: inline-size;
+  }
+
+  .library-list:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* While the selection bar shows, the list's end has room for it (the
+     bar's 44 and 20 under and over it), so the last rows scroll clear of
+     it, and a row the keys bring into view stops above it. */
+  .library-list.has-room {
+    padding-bottom: calc(var(--row-h) + 40px);
+    scroll-padding-bottom: calc(var(--row-h) + 40px);
+  }
+
+  /* The name takes up to half the row; the line gives way first (its basis
+     is 0), then the name is cut, so the columns after it never pass the
+     row's end where the tags and numbers leave less than half. */
+  .library-row .row-name {
+    max-width: 50%;
+  }
+
+  /* The box is the picture square's: under the pointer, and on every row
+     while any is selected, it takes the picture's place, ticked on a
+     selected row, so nothing moves as selecting starts or ends. A click on
+     the square selects (library.js); the box only shows it. */
+  .library-row .picture > .row-box {
+    display: none;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  :is(.library-row[aria-selected] .picture, .library-row .picture:hover) > .row-box {
+    display: inline-flex;
+  }
+
+  :is(.library-row[aria-selected] .picture, .library-row .picture:hover) > :not(.row-box) {
+    display: none;
+  }
+
+  /* An edge that is off brightens under the pointer, as a box's does. */
+  .library-row .picture:hover .box:not(:checked) {
+    border-color: var(--text-3);
+  }
+
+  .library-row .row-fav {
+    color: var(--working);
+  }
+
+  /* The line's facts (rows.css): the version is never cut. */
+  .row-fact-version {
+    flex: none;
+  }
+
+  /* A part shown as a column: a fixed width in --muted before the size, so
+     it lines up down the list, its words from the left as a table's; empty
+     where the model has none. */
+  .row-col {
+    flex: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--muted);
+  }
+
+  .row-col-kind {
+    width: 104px;
+  }
+
+  .row-col-base {
+    width: 96px;
+    color: var(--text-3);
+  }
+
+  .row-col-precision {
+    width: 48px;
+  }
+
+  .row-col-dim {
+    width: 56px;
+  }
+
+  .row-col-source {
+    width: 88px;
+  }
+
+  .row-col-used {
+    width: 96px;
+  }
+
+  /* A narrow list drops the kind first, as its picture's place says it for
+     many, then the other columns before the numbers, and the numbers before
+     the name. */
+  @container (width < 880px) {
+    .library-row .row-col-kind {
+      display: none;
+    }
+  }
+
+  @container (width < 720px) {
+    .library-row .tag, .library-row .row-col {
+      display: none;
+    }
+  }
+
+  @container (width < 520px) {
+    .library-row .row-size, .library-row .row-date, .library-row .row-line {
+      display: none;
+    }
+  }
+
+  /* Rename the file: a 28 field in mono on --field where the name is, the
+     extension after it in --muted, why a name can't be used under it. */
+  .rename {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 1 auto;
+    min-width: 0;
+    height: var(--pill-h);
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--field);
+    font: var(--type-mono);
+    letter-spacing: normal;
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  .rename:has(.rename-input[aria-invalid="true"]) {
+    border-color: var(--danger);
+  }
+
+  .rename-input {
+    width: 28ch;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    color: var(--text-2);
+    outline: none;
+  }
+
+  .rename-ext {
+    color: var(--muted);
+  }
+
+  .rename-reason {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 2;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--raised);
+    box-shadow: var(--shadow-tip);
+    font: var(--type-label);
+    letter-spacing: normal;
+    white-space: normal;
+    width: max-content;
+    max-width: 360px;
+    color: var(--danger);
+  }
+
+  /* The slot holding a row whose rename says why sits over the next row. */
+  .vlist-slot:has(.rename-reason:not([hidden])) {
+    z-index: 1;
+  }
+
+  /* The Pictures view: tiles 168 at least, 16 apart, 24 between lines, 16
+     in; a tile's picture 3:4 on --radius-box, its update tag over the top
+     left, then its name, and its base model, precision and size as words. */
+  .library-list.is-pictures > .vlist-body {
+    margin: 8px 16px 16px;
+  }
+
+  .tiles-line {
+    display: flex;
+    gap: 16px;
+  }
+
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: none;
+    width: var(--tile-w);
+    min-width: 0;
+    border-radius: var(--radius-box);
+  }
+
+  .tile:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .tile-picture {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--tile-picture-h);
+    border-radius: var(--radius-box);
+    background: var(--track-soft);
+    color: var(--muted);
+    overflow: hidden;
+  }
+
+  .tile-picture > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .tile-picture.is-covered {
+    background: var(--pill-on);
+  }
+
+  /* With no picture to show, a tile steps back: --box inside a --line edge,
+     so the pictures beside it are what is seen. */
+  .tile-picture:has(> .tile-shape) {
+    background: var(--box);
+    box-shadow: inset 0 0 0 1px var(--line-soft);
+  }
+
+  /* A model with no picture: its kind's shape at 32 and the kind's name
+     under it, in --muted. The shape is drawn
+     on a 16 grid: its stroke stays 1.5 as it is drawn larger. */
+  .tile-shape {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font: var(--type-label);
+    letter-spacing: normal;
+  }
+
+  .tile-shape > .icon > * {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .tile-picture.is-covered > img {
+    visibility: hidden;
+  }
+
+  /* Under the pointer the picture takes an --edge-soft ring 2 out (and
+     rises a little in its frame: motion.css); selected, the ring is
+     --accent, inside, over the wash. */
+  .tile:is(:hover, .is-menu) .tile-picture {
+    outline: 2px solid var(--edge-soft);
+    outline-offset: 2px;
+  }
+
+  .tile.is-selected .tile-picture {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .tile.is-selected .tile-picture::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent-wash);
+  }
+
+  /* The tag, the box and the buttons sit over a selected tile's wash, which
+     comes after them, so a click on them is theirs, not the picture's; the
+     picture isolated, they rise over nothing outside it. */
+  .tile-tag, .tile-box, .tile-buttons {
+    z-index: 1;
+  }
+
+  .tile-tag {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+  }
+
+  .tile-tag > .tag {
+    background: var(--raised);
+  }
+
+  /* The box at the top right and the buttons at the bottom right keep their
+     place and show as a row's do: under the pointer, with focus in the
+     tile or its menu open; the box too while models are being selected.
+     Each on --raised, so it reads on any picture. */
+  .tile-box {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    border-radius: var(--radius-sm);
+    background: var(--raised);
+    box-shadow: var(--ring-tag);
+  }
+
+  .tile-box > .row-box {
+    margin: 0;
+  }
+
+  .tile-buttons {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--radius-md);
+    background: var(--raised);
+    box-shadow: var(--ring-tag);
+  }
+
+  .tile-buttons > .icon-button:not(:hover) {
+    color: var(--text-3);
+  }
+
+  .tile-box, .tile-buttons {
+    visibility: hidden;
+  }
+
+  :is(.tile:hover, .tile:focus-within, .tile.is-menu) :is(.tile-box, .tile-buttons),
+  .tile:is(.is-selecting, .is-selected) .tile-box {
+    visibility: visible;
+  }
+
+  /* Until the first key, as a row's (rows.css). */
+  :where(.is-keyless) .tile:focus:not(:hover, .is-menu) .tile-buttons,
+  :where(.is-keyless) .tile:focus:not(:hover, .is-menu, .is-selecting, .is-selected) .tile-box {
+    visibility: hidden;
+  }
+
+  .tile-words {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    height: 42px;
+    white-space: nowrap;
+  }
+
+  .tile-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: var(--weight-medium);
+    color: var(--text);
+  }
+
+  /* Under the name the base model's and the precision's words, the size at
+     the right; words too long for the tile give way first, cut with an
+     ellipsis. */
+  .tile-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--tag-h);
+    min-width: 0;
+  }
+
+  /* A tag that doesn't fit beside the one before it wraps to a second
+     line, which is cut off, rather than shrinking to a sliver of ring. */
+  .tile-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 8px;
+    flex: 0 1 auto;
+    min-width: 0;
+    height: calc(var(--tag-h) + 2px);
+    padding: 1px 0;
+    /* The words, not their unseen 1 px border, line up with the name. */
+    margin: -1px 0 -1px -1px;
+    overflow: hidden;
+  }
+
+  /* A tile's tags hold words alone, with no ring: under a picture the words
+     are enough. One too long for the tile on its own is cut with an
+     ellipsis at its end. */
+  .tile-tags > .tag {
+    display: block;
+    padding: 0;
+    box-shadow: none;
+    color: var(--muted);
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 20px;
+  }
+
+  .tile-size {
+    flex: none;
+    margin-left: auto;
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  /* A model being identified says so in its line's place (work.js), its
+     words cut short where they don't fit. */
+  :is(.row-line, .tile-line) > .mark {
+    max-width: 100%;
+    vertical-align: top;
+  }
+
+  /* While a scan reads: the files in hand, then what is read so far. It
+     keeps the room of the list's scrollbar, so its bars end where the
+     rows' numbers do. */
+  .library-reading {
+    flex: none;
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  /* The path, then the blank bars at the right, where a row's tags are. */
+  .library-reading-file {
+    flex: none;
+    max-width: 50%;
+    margin-right: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font: var(--type-mono);
+    letter-spacing: normal;
+    color: var(--text-3);
+  }
+
+  .library-none {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .library-none > .empty {
+    flex: 1 1 auto;
+  }
+
+  /* The selection bar: 44 tall, 6 in (its 1 edge and 5), on --raised, 20
+     above the panel's foot and centred. */
+  .selection-bar {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: var(--row-h);
+    padding: 0 5px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    background: var(--raised);
+    box-shadow: var(--shadow-pop);
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .selection-what {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--pill-h);
+    padding: 0 2px 0 10px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--ring-tag);
+  }
+
+  .selection-count {
+    font-weight: var(--weight-medium);
+    color: var(--text);
+  }
+
+  .selection-size {
+    color: var(--muted);
+  }
+
+  .selection-line {
+    width: 1px;
+    height: 20px;
+    margin: 0 6px;
+    background: var(--line);
+  }
+
+  .selection-bar .button-ghost {
+    color: var(--text-3);
+  }
+
+  .selection-bar .selection-delete {
+    color: var(--danger);
+  }
+
+  .selection-bar .selection-delete:hover {
+    background: var(--danger-wash);
+  }
+
+  /* Display options. */
+  /* The popover pads 6 (its 1 edge and 5): rows sit 8 in from there. */
+  .display {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .display-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--field-h);
+    padding: 0 8px;
+  }
+
+  .display-label {
+    color: var(--muted);
+  }
+
+  .display-sep, .filter-sep {
+    flex: none;
+    height: 1px;
+    margin: 6px -5px;
+    background: var(--line);
+  }
+
+  .display-show {
+    display: flex;
+    align-items: center;
+    height: var(--pill-h);
+    padding: 0 8px;
+    font: var(--type-label);
+    letter-spacing: normal;
+  }
+
+  .display-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 2px 8px 8px;
+  }
+
+  /* Filter. */
+  .filter {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .filter-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--field-h);
+    margin: 2px;
+    padding: 0 9px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--field);
+    color: var(--muted);
+  }
+
+  .filter-head:focus-within {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  .filter-find {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: var(--type-body);
+    color: var(--text-2);
+    outline: none;
+  }
+
+  .filter-find::placeholder {
+    color: var(--muted);
+  }
+
+  .filter-items {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .filter-item.is-on {
+    color: var(--text);
+  }
+
+  .filter-typed {
+    display: flex;
+    flex-direction: column;
+    padding: 0 2px 2px;
+  }
+
+  .filter-query-label {
+    display: flex;
+    align-items: center;
+    height: var(--pill-h);
+    padding: 0 6px;
+    font: var(--type-label);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+
+  .filter-foot {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px -5px 0;
+    padding: 8px 7px 2px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* Add to collection. */
+  .collect {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .collect-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 320px;
+  }
+
+  .collect-item {
+    min-height: var(--field-h);
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+  }
+
+  .collect-item:hover {
+    background: var(--ghost-hover);
+  }
+
+  .collect-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 6px -5px -5px;
+    padding: 6px;
+    border-top: 1px solid var(--line);
+  }
+
+  .collect-new {
+    width: 100%;
+  }
+
+  /* The drag chip: what is carried, and what a drop would do. */
+  .drag-chip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    height: var(--pill-small-h);
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-full);
+    background: var(--raised);
+    box-shadow: var(--shadow-tip);
+    font: var(--type-label);
+    letter-spacing: normal;
+    white-space: nowrap;
+    color: var(--text-2);
+    pointer-events: none;
+  }
+
+  .drag-chip:not(:popover-open) {
+    display: none;
+  }
+
+  .drag-chip.is-refused {
+    color: var(--muted);
+  }
+}
