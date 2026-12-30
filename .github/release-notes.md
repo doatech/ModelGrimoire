@@ -37,6 +37,7 @@ The source, the issues and how to report a problem: https://github.com/doatech/M
 
 ## Performance
 
-Measured against every budget in docs/performance.md, with this release's build, on GitHub's
-Windows and Linux runners, not the reference PC: the numbers and their date are in its table,
+The speed and memory budgets, the numbers last measured against them and their date are in
+docs/performance.md, with what isn't measured yet. They come from GitHub's Windows and Linux
+runners, not from the reference PC:
 https://github.com/doatech/ModelGrimoire/blob/{{version}}/docs/performance.md#budgets
