@@ -251,6 +251,10 @@ Style Guide, with Windows' names for Windows things (PC, folder, File Explorer, 
 - **Builds** are `vX.Y.Z` tags on `main`, made by the Tag a release workflow
   (`.github/workflows/tag.yml`) run on `main` with the version. Given a tag already on `main`,
   it runs that release again.
+- **Release notes** are `.github/release-notes.md`. Before a build, its "What changed in vX.Y.Z"
+  section is written for that version, as a person using the app would meet each change; the tag
+  isn't made without it. A paragraph or a bullet there is one line, as GitHub shows a release's
+  line breaks as they are.
 
 ## Issues
 
