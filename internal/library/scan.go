@@ -408,12 +408,7 @@ func (l *Library) scan(ctx context.Context, t *jobs.Task, overtaken func() bool)
 	}
 
 	wr := l.newWriter()
-	if err := rekeyed(models, still, giveWay, func(m *known, key string) { wr.add(write{m: m, key: key}) }); err != nil {
-		if !errors.Is(err, errOvertaken) {
-			wr.flush()
-		}
-		return err
-	}
+	twins := twinsOf(models)
 	for i, r := range reads {
 		if i == 0 {
 			l.at(stepScanReading)
@@ -427,6 +422,7 @@ func (l *Library) scan(ctx context.Context, t *jobs.Task, overtaken func() bool)
 		t.Progress(jobs.Progress{Done: int64(i), Total: int64(len(reads)), Note: r.root.Label + "/" + r.f.rel}) // the file it is on
 		abs := filepath.Join(r.root.Path, filepath.FromSlash(r.f.rel))
 		x := l.inspect(abs, r.f)
+		twins.add(r.f.size, x.fp, x.key)
 		if r.again && x.fp == "" {
 			// It was read once and can't be now (locked, a share that
 			// dropped): the row keeps what that reading made of it, and its
@@ -470,6 +466,13 @@ func (l *Library) scan(ctx context.Context, t *jobs.Task, overtaken func() bool)
 		}
 	}
 	t.Progress(jobs.Progress{Done: int64(len(reads)), Total: int64(len(reads))})
+	// After the reads: a file just read may be an unchanged model's twin.
+	if err := twins.rekeyed(still, giveWay, func(m *known, key string) { wr.add(write{m: m, key: key}) }); err != nil {
+		if !errors.Is(err, errOvertaken) {
+			wr.flush()
+		}
+		return err
+	}
 	for _, id := range back {
 		wr.add(write{back: id})
 	}
@@ -524,6 +527,33 @@ type unread struct {
 	path string
 }
 
+// twins counts the models of each size and fingerprint, and of each file key:
+// as the rows say, and as the files a scan reads are.
+type twins struct {
+	alike map[content]int
+	keyed map[string]int
+}
+
+type content struct {
+	size int64
+	fp   string
+}
+
+func twinsOf(models []*known) twins {
+	t := twins{alike: map[content]int{}, keyed: map[string]int{}}
+	for _, m := range models {
+		t.add(m.size, m.fp, m.fileKey)
+	}
+	return t
+}
+
+func (t twins) add(size int64, fp, key string) {
+	t.alike[content{size, fp}]++
+	if key != "" {
+		t.keyed[key]++
+	}
+}
+
 // rekeyed calls put for each model whose file is another than its row's file
 // key says, though of the same size and time: a library copied to another
 // drive or put back from a backup, or a duplicate another tool made a hard
@@ -531,20 +561,9 @@ type unread struct {
 // file is opened, and only where the key is read against another model's: one
 // of the same size and fingerprint (a duplicate, or a hard link), or a row
 // with the same key, which a file made since may have been given.
-func rekeyed(models []*known, still []unread, giveWay func() error, put func(m *known, key string)) error {
-	type content struct {
-		size int64
-		fp   string
-	}
-	alike, keyed := map[content]int{}, map[string]int{}
-	for _, m := range models {
-		alike[content{m.size, m.fp}]++
-		if m.fileKey != "" {
-			keyed[m.fileKey]++
-		}
-	}
+func (t twins) rekeyed(still []unread, giveWay func() error, put func(m *known, key string)) error {
 	for _, u := range still {
-		if alike[content{u.m.size, u.m.fp}] < 2 && keyed[u.m.fileKey] < 2 {
+		if t.alike[content{u.m.size, u.m.fp}] < 2 && t.keyed[u.m.fileKey] < 2 {
 			continue
 		}
 		if err := giveWay(); err != nil {

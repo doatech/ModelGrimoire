@@ -377,7 +377,7 @@ meanwhile, the spec's naming rules pick another.
   more (the same file by its file key, read through `fsx.OpenRead` while it is held, of its size and time: the journal's write and the copy took a while, and
   on Linux no handle holds the name), and renames the new file over the model's name through `fsx.Held.Replace` (on Windows `FileRenameInfoEx` with POSIX semantics, which the
   held handle doesn't stop, ignoring a read-only attribute), then writes the row as the file is
-  (its file key, time, and a link's SHA256; a link gives the kept model's row the same key) and drops the journal row in one transaction. At
+  (its file key, time, and a link's SHA256; a link gives the kept model's row the same key, but for one finished at start, where the scan then does) and drops the journal row in one transaction. At
   start, `Recover` removes a temporary file whose model's name is there and writes the row as
   the disk says, so a link killed at any point leaves the name holding the model's bytes; a swap
   in a library folder that isn't there at that start (its drive isn't connected) keeps its
