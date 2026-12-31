@@ -40,8 +40,7 @@ It runs in your browser, on your own machine or a GPU server: [how to set it up]
 
 Found a bug or have an idea? [Open an issue](https://github.com/doatech/ModelGrimoire/issues/new).
 Pull requests are welcome, first ones too: [how to contribute](CONTRIBUTING.md). Report security
-problems [privately](SECURITY.md). How the app works is in the [docs](docs/README.md), and
-what comes next in the [roadmap](docs/roadmap.md).
+problems [privately](SECURITY.md). How the app works is in the [docs](docs/README.md).
 
 ## Licence
 

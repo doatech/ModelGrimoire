@@ -18,6 +18,5 @@ the files' headings (`grep -n '^#' docs/*.md`); no doc needs reading whole.
 | [decisions.md](decisions.md) | The founding choices and what was turned down | a founding choice changes (rare) |
 | [install.md](install.md) | How a person installs and starts the app on Windows, Linux and a GPU server | that changes |
 | [picture-credits.md](picture-credits.md) | Who made the pictures in the README's screenshot | the screenshot does |
-| [roadmap.md](roadmap.md) | Where the project is and what comes next | the plan changes |
 
 design.md names boards of the maintainer's private design canvas; contributing doesn't need them.
