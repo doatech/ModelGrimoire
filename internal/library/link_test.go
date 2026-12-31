@@ -1136,6 +1136,25 @@ func TestAScanFindsWhichFileATwinIsNow(t *testing.T) {
 	check("another file's key")
 }
 
+// The twin may be a file this very scan finds: a hard link another tool made
+// to a model that had none, in a copied library.
+func TestAScanFindsWhichFileANewLinksTwinIs(t *testing.T) {
+	f := newFixture(t)
+	f.add(t, "models")
+	p := f.file(t, "models/a/m.safetensors", loraBytes(5, 300<<10))
+	f.scan(t)
+	f.copied(t, "models/a/m.safetensors")
+	link := filepath.Join(f.dir, "models", "a", "n.safetensors")
+	if err := os.Link(p, link); err != nil {
+		t.Fatal(err)
+	}
+	f.scan(t)
+	key := f.keyOnDisk(t, "models/a/m.safetensors")
+	if m, n := f.byRel(t, "a/m.safetensors").Key, f.byRel(t, "a/n.safetensors").Key; m != key || n != key {
+		t.Fatalf("the keys are %s and %s, want %s", m, n, key)
+	}
+}
+
 // A file key a scan read is not written over one written meanwhile, as by a
 // link made or a move to another drive.
 func TestAScansFileKeyIsNotWrittenOverANewerOne(t *testing.T) {
