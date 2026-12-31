@@ -3,7 +3,7 @@ package main
 // The exe's icon and version info (#112): a COFF object holding a .rsrc
 // section, which go build links into a Windows exe when it lies beside
 // cmd/modelgrimoire's code as rsrc_windows_amd64.syso. Made here rather
-// than by a tool from elsewhere (CLAUDE.md, "Code rules").
+// than by a tool from elsewhere (AGENTS.md, "Code rules").
 
 import (
 	"bytes"
