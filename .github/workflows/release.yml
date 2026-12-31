@@ -217,8 +217,33 @@ jobs:
       - name: Tests
         run: go test -count=1 ./...
 
+      # The smoke test opens a data folder the last release made. Only "no
+      # release yet" skips it; any other failure stops the release.
+      - name: The previous release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p previous
+          if ! tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>&1)"; then
+            case "$tag" in
+              *"release not found"*) echo "No release before this one: the smoke test starts on an empty data folder."; exit 0 ;;
+              *) echo "::error::The previous release couldn't be found: $tag"; exit 1 ;;
+            esac
+          fi
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern ModelGrimoire-portable.zip --dir previous
+          pwsh -NoProfile -Command "Expand-Archive previous/ModelGrimoire-portable.zip -DestinationPath previous"
+          echo "PREVIOUS=previous/ModelGrimoire.exe" >> "$GITHUB_ENV"
+          echo "PREVIOUS_TAG=$tag" >> "$GITHUB_ENV"
+
       - name: Build, notices, smoke test, zip and sums
-        run: go run ./cmd/release build -version "$VERSION" -o release
+        run: go run ./cmd/release build -version "$VERSION" -o release ${PREVIOUS:+-previous "$PREVIOUS"}
+
+      # What the release's own check does once it is out, but for GitHub: a
+      # tag can't be made again, so a swap that fails is found here.
+      - name: The previous release swaps this one in
+        if: env.PREVIOUS != ''
+        timeout-minutes: 10
+        run: go run ./cmd/release update -previous "$PREVIOUS" -version "$VERSION" -exe release/build/ModelGrimoire.exe
 
       - name: Sign and check with a key made for the run
         run: |

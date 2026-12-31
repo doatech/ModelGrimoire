@@ -11,8 +11,9 @@
 //	release verify -version V [-key B64] DIR     check DIR as the app does, with its key (or B64)
 //	release notes -version V DIR                 the release notes from .github/release-notes.md
 //	release smoke -exe EXE [-previous EXE] [-version V]  start, load the page, read a data folder
-//	release update -previous EXE -version V      EXE, a release, updates itself to V from GitHub;
-//	                                             then a broken build beside V is rolled back
+//	release update -previous EXE -version V [-exe EXE]  EXE, a release, updates itself to V from GitHub;
+//	                                             then a broken build beside V is rolled back;
+//	                                             with -exe, V's exe, before V is out
 //	release keygen FILE                          a signing key: the private half into FILE
 //
 // It is run with go run from the repository's root, by the Release workflow
@@ -189,7 +190,7 @@ func runRelease(name string, args []string) error {
 		if err != nil {
 			return err
 		}
-		return updateFrom(*previous, *version, broken, os.Stdout)
+		return updateFrom(*previous, *version, *exe, broken, os.Stdout)
 	case "keygen":
 		if fs.NArg() != 1 {
 			usage()
