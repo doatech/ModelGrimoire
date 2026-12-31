@@ -5,10 +5,14 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/doatech/modelgrimoire/internal/selfupdate"
 )
 
 // fakeGitHub answers releases/tags/v0.9.2 with tag (404 when ""), and
@@ -101,5 +105,34 @@ func TestTheCheckFailsWhenLatestNeverMoves(t *testing.T) {
 	err := gh.published(t.Context(), "v0.9.2", &bytes.Buffer{})
 	if err == nil || !strings.Contains(err.Error(), "v0.9.1") {
 		t.Errorf("it said %v, not that latest names v0.9.1", err)
+	}
+}
+
+// The check stops the new release only once it has reported in: stopped
+// while it serves but hasn't, the old one is put back.
+func TestTheCheckWaitsForTheNewReleaseToReportIn(t *testing.T) {
+	data := t.TempDir()
+	update := filepath.Join(data, "update")
+	journal := filepath.Join(update, "applying.json")
+	if err := os.MkdirAll(update, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(journal, []byte(`{"from":"v1.0.0","to":"v1.0.1"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := reportedIn(data, "v1.0.1", 0); err == nil {
+		t.Error("no report, and it didn't wait")
+	}
+	t.Setenv(selfupdate.EnvReport, filepath.Join(update, "started"))
+	selfupdate.Started(data, func(_, _ string) {
+		if err := reportedIn(data, "v1.0.1", 0); err == nil {
+			t.Error("Activity has the update but there's no report, and it didn't wait")
+		}
+	})
+	if err := reportedIn(data, "v1.0.1", time.Minute); err != nil {
+		t.Error(err)
+	}
+	if err := reportedIn(data, "v1.0.2", 0); err == nil {
+		t.Error("another version's report was taken")
 	}
 }
