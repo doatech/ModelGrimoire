@@ -62,7 +62,8 @@ small.
 ### Disk
 
 - **Read only what changed.** A scan compares size and modified time from the directory listing
-  with the database and opens only new or changed files; so does the read of the output
+  with the database and opens only new or changed files, and a model with a duplicate for its
+  file id (an open, no read); so does the read of the output
   folders, which reads a picture's text chunks and EXIF by their lengths and never its pixels.
   What each picture names is kept, so matching it again after a scan reads no picture.
 - **A read lists a folder once.** A flat `loras/` may hold 10,000 files, 10 ms a listing. Each

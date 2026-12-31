@@ -298,7 +298,10 @@ meanwhile, the spec's naming rules pick another.
   new or changed files, and those whose row holds an older reading of the
   header (`models.header_read` under `library.HeaderReading`, which goes up when a build makes
   something else of the same header) (key, header read and classified, fingerprint,
-  AutoV1, an embedded thumbnail kept in `cache/thumbnails/` under the fingerprint), and writes in
+  AutoV1, an embedded thumbnail kept in `cache/thumbnails/` under the fingerprint), and an
+  unchanged file for its file key alone, which the listing doesn't say, where that key is read
+  against another model's (`rekeyed`: one of the same size and fingerprint, or a row with the same
+  key), as a copied library's files all have new ones. It writes in
   transactions of up to 500 rows, each followed by one `models.changed` or `models.removed`;
   `library.changed` follows a scan that changed anything. Each changed row is read again inside
   that transaction and, if it changed since the scan read it, merged again, so a write made
@@ -374,7 +377,7 @@ meanwhile, the spec's naming rules pick another.
   more (the same file by its file key, read through `fsx.OpenRead` while it is held, of its size and time: the journal's write and the copy took a while, and
   on Linux no handle holds the name), and renames the new file over the model's name through `fsx.Held.Replace` (on Windows `FileRenameInfoEx` with POSIX semantics, which the
   held handle doesn't stop, ignoring a read-only attribute), then writes the row as the file is
-  (its file key, time, and a link's SHA256) and drops the journal row in one transaction. At
+  (its file key, time, and a link's SHA256; a link gives the kept model's row the same key) and drops the journal row in one transaction. At
   start, `Recover` removes a temporary file whose model's name is there and writes the row as
   the disk says, so a link killed at any point leaves the name holding the model's bytes; a swap
   in a library folder that isn't there at that start (its drive isn't connected) keeps its

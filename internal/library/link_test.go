@@ -3,6 +3,7 @@ package library
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"errors"
 	"io/fs"
 	"log/slog"
@@ -38,6 +39,28 @@ func (f *fixture) twins(t testing.TB, data []byte) (copyID, keeperID int64, sha 
 		t.Fatalf("hash %q, %v", sha, err)
 	}
 	return copyID, keeperID, sha
+}
+
+// copied puts a copy of a file in its place, of its bytes and its time, as a
+// library copied to another drive or put back from a backup has it.
+func (f *fixture) copied(t testing.TB, rel string) {
+	t.Helper()
+	p := filepath.Join(f.dir, filepath.FromSlash(rel))
+	fi, err := os.Stat(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	was := f.keyOnDisk(t, rel)
+	if err := errors.Join(os.WriteFile(p+".new", b, 0o644), os.Chtimes(p+".new", fi.ModTime(), fi.ModTime()), os.Rename(p+".new", p)); err != nil {
+		t.Fatal(err)
+	}
+	if f.keyOnDisk(t, rel) == was {
+		t.Fatalf("%s is the same file still", rel)
+	}
 }
 
 func (f *fixture) noLinks(t testing.TB) {
@@ -1043,5 +1066,91 @@ func TestASeparatesCopyThatStaysIsNotSaidToBeDeleted(t *testing.T) {
 	if err != nil || len(list) != 1 || list[0].Kind != "models.left" || !strings.Contains(list[0].Text, tmp) ||
 		!strings.Contains(list[0].Text, "rename it to use it") || strings.Contains(list[0].Text, "delete the copy") {
 		t.Fatalf("activity %+v, %v; want the copy said, to check and use or delete", list, err)
+	}
+}
+
+// In a library copied since its scan, the rows' file keys are of the files it
+// was copied from: a link writes the kept model's key with the linked one's,
+// so the two read as one file, not as two copies still.
+func TestALinkInACopiedLibraryIsKnownAsOne(t *testing.T) {
+	f := newFixture(t)
+	copyID, keeperID, sha := f.twins(t, loraBytes(5, 300<<10))
+	f.copied(t, "models/a/m.safetensors")
+	f.copied(t, "models/b/m.safetensors")
+	if why, err := f.l.Link(t.Context(), copyID, keeperID, sha, nil); why != "" || err != nil {
+		t.Fatalf("not linked: %q, %v", why, err)
+	}
+	key := f.keyOnDisk(t, "models/a/m.safetensors")
+	if a, b := f.byRel(t, "a/m.safetensors").Key, f.byRel(t, "b/m.safetensors").Key; a != key || b != key {
+		t.Fatalf("the kept model's key is %s and the linked one's %s, want %s", a, b, key)
+	}
+}
+
+// A scan finds which file a model with a twin is when only that changed: a
+// library copied, a hard link another tool made (or parted), a row whose key
+// a file of its own was given since. What else the rows hold stays.
+func TestAScanFindsWhichFileATwinIsNow(t *testing.T) {
+	f := newFixture(t)
+	_, _, sha := f.twins(t, loraBytes(5, 300<<10))
+	f.file(t, "models/c/other.safetensors", loraBytes(9, 200<<10))
+	f.scan(t)
+	check := func(what string) {
+		t.Helper()
+		f.scan(t)
+		for _, rel := range []string{"a/m.safetensors", "b/m.safetensors", "c/other.safetensors"} {
+			if r, want := f.byRel(t, rel), f.keyOnDisk(t, "models/"+rel); r.Key != want || r.State != "present" {
+				t.Fatalf("%s: %s is %s with the key %s, want %s", what, rel, r.State, r.Key, want)
+			}
+		}
+		if r := f.byRel(t, "a/m.safetensors"); r.SHA256 != sha {
+			t.Fatalf("%s: the SHA256 is %q, want %q", what, r.SHA256, sha)
+		}
+	}
+
+	f.copied(t, "models/a/m.safetensors")
+	f.copied(t, "models/b/m.safetensors")
+	check("copied")
+
+	a, b := filepath.Join(f.dir, "models", "a", "m.safetensors"), filepath.Join(f.dir, "models", "b", "m.safetensors")
+	fi, err := os.Stat(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := errors.Join(os.Chtimes(a, fi.ModTime(), fi.ModTime()), os.Remove(b), os.Link(a, b)); err != nil {
+		t.Fatal(err)
+	}
+	f.scan(t) // a's time changed: read again
+	if _, err := f.l.HashModel(t.Context(), f.byRel(t, "a/m.safetensors").ID, nil); err != nil {
+		t.Fatal(err)
+	}
+	check("linked by another tool")
+	f.copied(t, "models/b/m.safetensors")
+	check("parted by another tool")
+
+	if err := f.db.Write(t.Context(), func(tx *sql.Tx) error {
+		_, err := tx.Exec(`UPDATE models SET file_key = ? WHERE rel_path = 'c/other.safetensors'`, f.keyOnDisk(t, "models/a/m.safetensors"))
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	check("another file's key")
+}
+
+// A file key a scan read is not written over one written meanwhile, as by a
+// link made or a move to another drive.
+func TestAScansFileKeyIsNotWrittenOverANewerOne(t *testing.T) {
+	f := newFixture(t)
+	copyID, _, _ := f.twins(t, loraBytes(5, 300<<10))
+	m, err := f.l.knownModel(t.Context(), copyID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	newer := *m
+	newer.fileKey = "read before the row changed"
+	wr := f.l.newWriter()
+	wr.add(write{m: &newer, key: "ffff-1"})
+	wr.flush()
+	if r := f.byRel(t, "b/m.safetensors"); wr.err != nil || r.Key != m.fileKey {
+		t.Fatalf("the key is %s, want %s: %v", r.Key, m.fileKey, wr.err)
 	}
 }

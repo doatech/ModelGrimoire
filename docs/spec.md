@@ -634,7 +634,11 @@ ones (a size or time change drops a computed hash and re-reads the header), and 
 **missing**. A model whose header was last read by a build that made something else of it (a
 mixed file's precision) counts as changed once: the next scan that finds its file reads
 it again, keeping its hash, and until then it shows what that build read, nothing guessed: a
-file that can't be opened for it keeps its row as it was, for the scan after. A file that turns up elsewhere with a missing model's file id and the same bytes
+file that can't be opened for it keeps its row as it was, for the scan after. Which file each name
+is (its file id) is looked at again, though its size and time are the same, for a model of the same
+size and fingerprint as another or with another's file id: in a library copied to another drive or
+put back from a backup every file is a new one, and Tidy up tells hard links from copies by it.
+A file that turns up elsewhere with a missing model's file id and the same bytes
 (the same fingerprint, or size and time) is that model, moved; failing that, a new file with
 the same name and fingerprint as exactly one missing model becomes that model again, with its
 record. Either keeps what the model had: its note, marks, collections and identity. Hiding a
