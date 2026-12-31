@@ -643,13 +643,16 @@ Cache-Control: no-store   (API responses)
   itself doesn't meet the warning, and is checked against the Ed25519 signature.
 - The **release environment** holds the signing key, and its deployment rule lets only `v*`
   tags use it: the rule is the repository's setting, so a workflow file changed on a branch
-  can't reach the key. Only the Release workflow's tag job names the environment and has
-  `contents: write`, and it checks the tag is on `main` before it builds. Its dry-run job (run
-  by hand) is read-only, names no environment, signs with a key it makes and deletes, and
+  can't reach the key. Only the Release workflow's release job names the environment and has
+  `contents: write`, and it checks the tag is on `main` before it builds. The dry run
+  (`dry-run.yml`) is read-only, names no environment, signs with a key it makes and deletes, and
   publishes nothing.
-- The **Tag a release** workflow runs only on `main`, with `contents: write` for the tag and
+- The **Tag a release** workflow runs only on `main`, and tags only the commit its dry run
+  passed on. The job that does has `contents: write` for the tag and
   `actions: write` to start the Release workflow on it, and names no environment: the key stays
-  where the tag job's rule puts it. Anyone who can run it could push the tag themselves.
+  where the release job's rule puts it. The Release workflow started on a tag with `publish`
+  doesn't test it again: it trusts the tag, and the owner's approval. Anyone who can run it
+  could push the tag themselves.
 
 ## Privacy
 

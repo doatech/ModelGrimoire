@@ -1,15 +1,18 @@
 name: Tag a release
 
 # Run by hand on main, by the owner or by an agent through the API: it
-# tags main's head as the version given, or finds that tag already on main,
-# and starts the Release workflow on it. The tag job there does the rest, as
-# on a tag pushed by hand; this workflow never sees the signing key.
+# makes a dry run of main's head as the version given, with the whole suite
+# (dry-run.yml), tags that commit when it passed, and starts the Release
+# workflow on the tag, which waits for the owner's approval. A tag can't be
+# moved or deleted, so a test that fails here costs no version: its failed
+# jobs are run again, or the fix is merged and this is run anew. The release job
+# there does the rest; this workflow never sees the signing key.
 #
 # A tag pushed with the workflow's token starts no workflow (GitHub's rule
 # against loops), so the release is started with a workflow_dispatch on the
 # tag, which that rule allows: the run's ref is the tag, which the release
 # environment's deployment rule lets in. Given a tag that exists, nothing is
-# tagged: the release runs again, as after a withdrawn release or a flaky run.
+# tested or tagged: the release runs again, as after a withdrawn release.
 on:
   workflow_dispatch:
     inputs:
@@ -26,9 +29,57 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  tag:
-    name: Tag main and start the release
+  check:
+    name: Check the version
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      VERSION: ${{ inputs.version }}
+    outputs:
+      exists: ${{ steps.tag.outputs.exists }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # every tag, to check this one is new and newer
+
+      - name: The version
+        run: echo "$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' || { echo "::error::$VERSION isn't v1.2.3"; exit 1; }
+
+      - name: It is new, with its notes written, or on main already
+        id: tag
+        run: |
+          if git rev-parse -q --verify "refs/tags/$VERSION" > /dev/null; then
+            git merge-base --is-ancestor "$VERSION" origin/main || { echo "::error::$VERSION exists and isn't on main"; exit 1; }
+            echo "$VERSION exists on main: its release runs again."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Compared without a prerelease's suffix, which sort -V would put
+          # after its release (v1.0.0-rc.1 after v1.0.0).
+          latest="$(git tag --list 'v*' --sort=-v:refname | head -n 1)"
+          if [ -n "$latest" ] && [ "$(printf '%s\n%s\n' "${latest%%-*}" "${VERSION%%-*}" | sort -V | tail -n 1)" != "${VERSION%%-*}" ]; then
+            echo "::error::$VERSION is older than $latest"
+            exit 1
+          fi
+          grep -qxF "## What changed in ${VERSION%%-*}" .github/release-notes.md || { echo "::error::.github/release-notes.md doesn't say what changed in ${VERSION%%-*}"; exit 1; }
+          echo "exists=false" >> "$GITHUB_OUTPUT"
+
+  dry-run:
+    name: Dry run
+    needs: check
+    if: needs.check.outputs.exists == 'false'
+    uses: ./.github/workflows/dry-run.yml
+    with:
+      version: ${{ inputs.version }}
+
+  tag:
+    name: Tag it and start the release
+    needs: [check, dry-run]
+    if: >-
+      !cancelled() && needs.check.result == 'success' &&
+      (needs.check.outputs.exists == 'true' || needs.dry-run.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -39,31 +90,14 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0 # every tag, to check this one is new and newer
 
-      - name: The version
-        run: echo "$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' || { echo "::error::$VERSION isn't v1.2.3"; exit 1; }
-
-      - name: Tag main's head, or find the tag on main
+      # The commit this run is of, which passed: main may have moved since.
+      - name: Tag the commit that passed
+        if: needs.check.outputs.exists == 'false'
         run: |
-          if git rev-parse -q --verify "refs/tags/$VERSION" > /dev/null; then
-            git merge-base --is-ancestor "$VERSION" origin/main || { echo "::error::$VERSION exists and isn't on main"; exit 1; }
-            echo "$VERSION exists on main: its release runs again."
-            exit 0
-          fi
-          # Compared without a prerelease's suffix, which sort -V would put
-          # after its release (v1.0.0-rc.1 after v1.0.0).
-          latest="$(git tag --list 'v*' --sort=-v:refname | head -n 1)"
-          if [ -n "$latest" ] && [ "$(printf '%s\n%s\n' "${latest%%-*}" "${VERSION%%-*}" | sort -V | tail -n 1)" != "${VERSION%%-*}" ]; then
-            echo "::error::$VERSION is older than $latest"
-            exit 1
-          fi
-          # A tag can't be moved or deleted, so its notes are checked first.
-          grep -qxF "## What changed in ${VERSION%%-*}" .github/release-notes.md || { echo "::error::.github/release-notes.md doesn't say what changed in ${VERSION%%-*}"; exit 1; }
-          git tag "$VERSION" origin/main
+          git tag "$VERSION" "$GITHUB_SHA"
           git push origin "refs/tags/$VERSION"
-          echo "Tagged $(git rev-parse --short "$VERSION") as $VERSION."
+          echo "Tagged ${GITHUB_SHA::7} as $VERSION."
 
       - name: Start the release
         run: |

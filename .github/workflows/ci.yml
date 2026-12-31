@@ -12,7 +12,7 @@ name: CI
 # Linux runs everything; Windows, its packages and the exe, has a workflow of
 # its own that runs only when the Go code changes (ci-windows.yml). The long
 # tests, the budgets and govulncheck have workflows of their own; the race
-# detector, several times slower, runs before each build (release.yml). The
+# detector, several times slower, runs before each release (dry-run.yml). The
 # build cache a pull request starts from is main's (warm.yml).
 on:
   pull_request:
