@@ -59,6 +59,8 @@ jobs:
             echo "::error::$VERSION is older than $latest"
             exit 1
           fi
+          # A tag can't be moved or deleted, so its notes are checked first.
+          grep -qxF "## What changed in ${VERSION%%-*}" .github/release-notes.md || { echo "::error::.github/release-notes.md doesn't say what changed in ${VERSION%%-*}"; exit 1; }
           git tag "$VERSION" origin/main
           git push origin "refs/tags/$VERSION"
           echo "Tagged $(git rev-parse --short "$VERSION") as $VERSION."
