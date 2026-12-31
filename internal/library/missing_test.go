@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/doatech/modelgrimoire/internal/sidecar"
 )
@@ -13,6 +14,9 @@ import (
 // copy under another name (another file id and name), the original gone.
 func (f *fixture) moveAway(t testing.TB, from, to string) {
 	t.Helper()
+	// A file is a missing model's only when it came after the scan that last
+	// saw the model, by times in milliseconds: this one comes in a later one.
+	time.Sleep(time.Millisecond)
 	b, err := os.ReadFile(filepath.Join(f.dir, filepath.FromSlash(from)))
 	if err != nil {
 		t.Fatal(err)
