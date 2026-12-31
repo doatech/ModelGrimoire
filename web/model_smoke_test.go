@@ -131,9 +131,10 @@ func TestAModelsPage(t *testing.T) {
 	p.press("Enter")
 	renamed := filepath.Join(dir, "loras", "SDXL", "moon_lake.safetensors")
 	waitServerWithin(t, "the file renamed", diskWait, func() bool { return exists(renamed) && !exists(moon) })
-	if !exists(filepath.Join(dir, "loras", "SDXL", "moon_lake.preview.png")) {
-		t.Error("the picture beside it wasn't renamed with it")
-	}
+	// The files beside a model are renamed after it.
+	waitServerWithin(t, "the picture beside it renamed with it", diskWait, func() bool {
+		return exists(filepath.Join(dir, "loras", "SDXL", "moon_lake.preview.png"))
+	})
 	p.waitFor(`[...document.querySelectorAll('.model-file-row .row-name')].some((n) => n.textContent === "moon_lake.safetensors")`)
 
 	// Move, through its preview, to a folder chosen in Windows' dialog; its
