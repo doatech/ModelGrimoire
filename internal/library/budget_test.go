@@ -34,8 +34,8 @@ func TestRescanBudget(t *testing.T) {
 	for _, r := range []string{"one", "two", "three"} {
 		f.add(t, r)
 	}
-	head := loraBytes(1, 16)
 	for i := range 20000 {
+		head := loraBytes(byte(i), 16+2*(i/256)) // no two alike: a scan opens a model's twins
 		root := []string{"one", "two", "three"}[i%3]
 		f.file(t, fmt.Sprintf("%s/loras/set%02d/m%05d.safetensors", root, i%40, i), head)
 	}

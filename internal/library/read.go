@@ -432,6 +432,9 @@ type write struct {
 	values values
 	// Or a change of state only.
 	back, missing, remove int64
+	// Or its file key only: m's file is another than its row says, of the
+	// same size and time (rekeyed).
+	key string
 	// journal is a moved model's id: its move's journal row goes with this
 	// write, in the same transaction (move.go).
 	journal int64
@@ -544,6 +547,16 @@ func (w *writer) flush() {
 					return err
 				}
 				changed = append(changed, r.back)
+			case r.key != "":
+				// Not over a key written since the scan read the row (a link
+				// made, a move to another drive): that one is newer.
+				res, err := tx.ExecContext(ctx, `UPDATE models SET file_key = ? WHERE id = ? AND coalesce(file_key, '') = ?`, r.key, r.m.id, r.m.fileKey)
+				if err != nil {
+					return err
+				}
+				if n, _ := res.RowsAffected(); n > 0 {
+					changed = append(changed, r.m.id)
+				}
 			case !live[r.root.ID] || r.m != nil && !live[r.m.root]:
 				// Its library folder was removed while the scan ran; were it
 				// moved, the next scan finds it. A model moved into a folder

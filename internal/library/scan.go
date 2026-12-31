@@ -3,8 +3,8 @@ package library
 // Scanning the library folders (docs/spec.md, § 6 "Folders and scanning";
 // docs/architecture.md, "Library and jobs"). A scan reads what it compares
 // (path, size, time, file key) once per root, compares in memory, opens only
-// new and changed files, and writes in batches: no query, folder read or
-// goroutine per file.
+// new and changed files and those that may be another's twin (rekeyed), and
+// writes in batches: no query, folder read or goroutine per file.
 
 import (
 	"context"
@@ -328,6 +328,7 @@ func (l *Library) scan(ctx context.Context, t *jobs.Task, overtaken func() bool)
 		reads            []toRead
 		back             []int64
 		pending, claimed []unhashed
+		still            []unread
 	)
 	live := map[int64]bool{} // the hashing jobs asked of the runner, each once
 	for _, w := range results {
@@ -359,6 +360,7 @@ func (l *Library) scan(ctx context.Context, t *jobs.Task, overtaken func() bool)
 				if m.state == "missing" {
 					back = append(back, m.id)
 				}
+				still = append(still, unread{m, filepath.Join(w.root.Path, filepath.FromSlash(f.rel))})
 				// The hashing another tool's file may ask for is owed until
 				// a job is done with it: one stopped, or lost as the app
 				// closed, is queued again here, from what the walk and the
@@ -406,6 +408,12 @@ func (l *Library) scan(ctx context.Context, t *jobs.Task, overtaken func() bool)
 	}
 
 	wr := l.newWriter()
+	if err := rekeyed(models, still, giveWay, func(m *known, key string) { wr.add(write{m: m, key: key}) }); err != nil {
+		if !errors.Is(err, errOvertaken) {
+			wr.flush()
+		}
+		return err
+	}
 	for i, r := range reads {
 		if i == 0 {
 			l.at(stepScanReading)
@@ -505,6 +513,46 @@ func (l *Library) scan(ctx context.Context, t *jobs.Task, overtaken func() bool)
 	// Search's names are read now, not as the person first types.
 	if _, err := l.searchNames(ctx); err != nil {
 		l.log.Warn("couldn't read the models' names for Search", "err", err)
+	}
+	return nil
+}
+
+// unread is a model whose file a scan takes as unchanged, by its size and
+// time, and where that file is.
+type unread struct {
+	m    *known
+	path string
+}
+
+// rekeyed calls put for each model whose file is another than its row's file
+// key says, though of the same size and time: a library copied to another
+// drive or put back from a backup, or a duplicate another tool made a hard
+// link of. The walk's listing doesn't say which file a name is of, so the
+// file is opened, and only where the key is read against another model's: one
+// of the same size and fingerprint (a duplicate, or a hard link), or a row
+// with the same key, which a file made since may have been given.
+func rekeyed(models []*known, still []unread, giveWay func() error, put func(m *known, key string)) error {
+	type content struct {
+		size int64
+		fp   string
+	}
+	alike, keyed := map[content]int{}, map[string]int{}
+	for _, m := range models {
+		alike[content{m.size, m.fp}]++
+		if m.fileKey != "" {
+			keyed[m.fileKey]++
+		}
+	}
+	for _, u := range still {
+		if alike[content{u.m.size, u.m.fp}] < 2 && keyed[u.m.fileKey] < 2 {
+			continue
+		}
+		if err := giveWay(); err != nil {
+			return err
+		}
+		if key, err := heldKey(u.path); err == nil && key != u.m.fileKey {
+			put(u.m, key)
+		}
 	}
 	return nil
 }

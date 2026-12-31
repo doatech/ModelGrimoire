@@ -233,9 +233,9 @@ func (l *Library) Link(ctx context.Context, id, keeper int64, sha string, progre
 	h.Close()
 	// Checked on disk: the row says what is there.
 	if !sameFile(c.path, k.path) {
-		return "the link isn't in its place", l.linkWritten(id, c.path, "")
+		return "the link isn't in its place", l.linkWritten(id, 0, c.path, "")
 	}
-	return "", l.linkWritten(id, c.path, sha)
+	return "", l.linkWritten(id, keeper, c.path, sha)
 }
 
 // notSameWhy is why a duplicate isn't linked to, or deleted for, a kept copy
@@ -402,7 +402,7 @@ func (l *Library) Separate(ctx context.Context, id int64, progress func(done int
 	}
 	l.at(stepSeparateSwapped)
 	h.Close()
-	if err := l.linkWritten(id, c.path, ""); err != nil || !sameFile(c.path, o.path) {
+	if err := l.linkWritten(id, 0, c.path, ""); err != nil || !sameFile(c.path, o.path) {
 		return "", err
 	}
 	return "its copy isn't in its place", nil // checked on disk
@@ -433,8 +433,11 @@ func (l *Library) forgetLink(id int64) error {
 
 // linkWritten writes a model's row as its file is now (the file it is a name
 // of, its time; for a link, the SHA256 now proven for it) and takes its swap
-// off the links table, in one transaction.
-func (l *Library) linkWritten(id int64, path, sha string) error {
+// off the links table, in one transaction. keeper, when not 0, is the model
+// whose file it was just seen to be a name of: its row takes the same file
+// key, as the one it has may be of a file since copied or restored in its
+// place, and two rows of one file with two keys would read as two copies.
+func (l *Library) linkWritten(id, keeper int64, path, sha string) error {
 	key, kerr := fsx.PathKey(path)
 	fi, serr := os.Stat(path)
 	err := l.db.Write(context.Background(), func(tx *sql.Tx) error {
@@ -445,6 +448,9 @@ func (l *Library) linkWritten(id int64, path, sha string) error {
 				key, fi.Size(), fi.ModTime().UnixMilli(), sha, sha, sha, fi.ModTime().UnixMilli(), id); err != nil {
 				return err
 			}
+			if _, err := tx.Exec(`UPDATE models SET file_key = ? WHERE id = ?`, key, keeper); err != nil {
+				return err
+			}
 		}
 		_, err := tx.Exec(`DELETE FROM links WHERE model_id = ?`, id)
 		return err
@@ -453,7 +459,11 @@ func (l *Library) linkWritten(id int64, path, sha string) error {
 		return err
 	}
 	l.libraryChanged()
-	l.modelsWritten([]int64{id}, nil)
+	written := []int64{id}
+	if keeper != 0 {
+		written = append(written, keeper)
+	}
+	l.modelsWritten(written, nil)
 	return nil
 }
 
@@ -546,7 +556,7 @@ func (l *Library) recoverLinks(ctx context.Context) error {
 		if e.op == "link" && !sameFile(e.path, e.keeper) {
 			sha = "" // not linked: the SHA256 of its own file stays as it was
 		}
-		if err := l.linkWritten(e.id, e.path, sha); err != nil {
+		if err := l.linkWritten(e.id, 0, e.path, sha); err != nil {
 			return err
 		}
 		l.log.Info("tidied a hard link the app was stopped in", "model", e.id, "op", e.op)
