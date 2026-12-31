@@ -17,13 +17,15 @@ Already running Model Grimoire? Settings › About installs this version and res
 
 The exe isn't signed with a paid code-signing certificate, so on the first download of a release Windows may say "Windows protected your PC". To run it anyway, choose **More info**, then **Run anyway**. You'll see this once per release you download by hand; updates the app installs itself don't meet it, and are checked against its own signature instead.
 
-## What changed in v1.0.1
+## What changed in v1.0.2
 
 - **Flux.3 is a base model of its own.** It was read as Flux.1, so with base model subfolders its LoRAs were saved in `loras/Flux`; they now go in `loras/Flux3`.
 - **MiniMax H3 and MOSS-Image are recognised from their files.** ComfyUI's MiniMax H3 files, which had no type before, are now diffusion models.
 - **Tidy up stops listing duplicates it has already linked.** In a library copied to another drive or put back from a backup, they stayed in the list as space to free. No files were harmed, and a rescan clears a list that has them.
 
 Models already in your library as Flux.1 keep that label, and files already saved stay where they are.
+
+There is no v1.0.1: it was withdrawn moments after it was published, over a fault in the release's own update check and not in the app.
 
 Every commit since v1.0.0: https://github.com/doatech/ModelGrimoire/compare/v1.0.0...{{version}}
 
