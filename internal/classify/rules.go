@@ -26,11 +26,12 @@ var (
 	// The first blocks of the denoisers: Stable Diffusion's UNet, MMDiT
 	// (SD 3), Flux and Hunyuan's double and single blocks, the
 	// transformers of Qwen-Image, LTXV, HiDream, AuraFlow, Lumina, Wan and
-	// MOSS-Image, and Krea 2's text fusion (its blocks are plain "blocks.").
+	// MOSS-Image, and Krea 2's text fusion and MiniMax H3's token refiner
+	// (their blocks are plain "blocks.").
 	denoiserPrefixes = []string{"model.diffusion_model.", "diffusion_model.", "double_blocks.", "single_blocks.",
 		"joint_blocks.", "input_blocks.", "time_embedding.", "transformer_blocks.", "single_transformer_blocks.",
 		"double_stream_blocks.", "single_stream_blocks.", "double_layers.", "noise_refiner.", "patch_embedding.",
-		"txtfusion."}
+		"txtfusion.", "token_refiner."}
 	vaePrefixes      = []string{"encoder.down", "decoder.up", "quant_conv", "post_quant_conv"}
 	besidePrefixes   = []string{"cond_stage_model.", "conditioner.", "text_encoders.", "text_encoder."}
 	textEncoderMarks = []string{"text_model.encoder.layers.", "encoder.block.0.layer."}
