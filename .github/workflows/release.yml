@@ -5,8 +5,7 @@ name: Release
 # version info, the notices check, a smoke test over the previous release's
 # data folder, the zip and SHA256SUMS), the Ed25519 signature, and the checks
 # the app makes before it installs an update, before anything is published.
-# Its notes list the issues it fixed, under "What to test". Once it is out,
-# the previous release updates itself to it, when the repository is public.
+# Once it is out, the previous release updates itself to it, when the repository is public.
 #
 # The tests aren't run here: the Tag a release workflow (tag.yml) runs them,
 # with a dry run (dry-run.yml), before it makes the tag and starts this on it
@@ -58,7 +57,6 @@ jobs:
     environment: release
     permissions:
       contents: write # the release; nothing else is written
-      issues: read # the titles of the issues it fixed, for its notes
     defaults:
       run:
         shell: bash
@@ -130,20 +128,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          go run ./cmd/release notes -version "$VERSION" release > "$RUNNER_TEMP/template.md"
-          # What to test: the issues the commits since the release before
-          # this one say they fix, after the notes' first line; left out when
-          # they name none.
-          {
-            head -n 1 "$RUNNER_TEMP/template.md"
-            fixed="$(git log --format=%B ${PREVIOUS_TAG:+"$PREVIOUS_TAG.."}"$GITHUB_SHA" | grep -oiE '(fixes|closes|resolves) #[0-9]+' | grep -oE '[0-9]+' | sort -un | head -n 100 || true)"
-            [ -z "$fixed" ] || printf '\n## What to test\n\n'
-            for n in $fixed; do
-              title="$(gh api "repos/$GITHUB_REPOSITORY/issues/$n" --jq .title 2> /dev/null || true)"
-              echo "- #$n${title:+ $title}"
-            done
-            tail -n +2 "$RUNNER_TEMP/template.md"
-          } > "$RUNNER_TEMP/notes.md"
+          go run ./cmd/release notes -version "$VERSION" ${PREVIOUS_TAG:+-since "$PREVIOUS_TAG"} > "$RUNNER_TEMP/notes.md"
           pre=""
           case "$VERSION" in *-*) pre="--prerelease" ;; esac
           # A release withdrawn before (a draft) is made again, not kept beside it.

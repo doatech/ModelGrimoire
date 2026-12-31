@@ -290,4 +290,4 @@ small.
   the tests (the test says how).
 - **When a change touched the scan, the queries, Tidy up or the transfer**, the budgets table is
   checked on the reference PC (until there is one, on the Budgets workflow's runners) and the
-  results noted in the release notes. A pull request's CI measures nothing.
+  results written into it. A pull request's CI measures nothing.

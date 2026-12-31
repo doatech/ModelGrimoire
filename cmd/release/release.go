@@ -206,15 +206,14 @@ func verify(pub ed25519.PublicKey, version, dir string) error {
 	return err
 }
 
-// notes fills the release notes' template: {{version}} and {{sha256}}.
-func notes(template []byte, version, dir string) ([]byte, error) {
-	sums, err := os.ReadFile(filepath.Join(dir, selfupdate.SumsName))
-	if err != nil {
-		return nil, err
+// notes fills the release notes' template: {{changelog}}, GitHub's page of
+// the commits since the release before, or of every commit when there is none.
+func notes(template []byte, version, since string) ([]byte, error) {
+	changelog := "https://github.com/doatech/ModelGrimoire/commits/" + version
+	if since != "" {
+		changelog = "https://github.com/doatech/ModelGrimoire/compare/" + since + "..." + version
 	}
-	sum, _, _ := strings.Cut(string(sums), " ")
-	r := strings.NewReplacer("{{version}}", version, "{{sha256}}", sum)
-	out := r.Replace(string(template))
+	out := strings.ReplaceAll(string(template), "{{changelog}}", changelog)
 	if strings.Contains(out, "{{") {
 		return nil, errors.New("the release notes' template has a field this tool doesn't fill")
 	}
