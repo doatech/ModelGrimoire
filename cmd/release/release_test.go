@@ -148,26 +148,27 @@ func read(t *testing.T, p string) string {
 	return string(b)
 }
 
-// The release notes' template carries the SmartScreen lines (issue #112),
-// and every field is filled.
-func TestTheNotesSayWhatSmartScreenShows(t *testing.T) {
+// The release notes' template is filled, and says what changed under the
+// heading the Tag a release workflow looks for.
+func TestTheNotesAreFilled(t *testing.T) {
 	chdirRoot(t)
-	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, selfupdate.SumsName), []byte(strings.Repeat("a", 64)+"  "+selfupdate.ZipName+"\n"), 0o644)
 	tmpl, err := os.ReadFile(filepath.Join(".github", "release-notes.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := notes(tmpl, "v0.9.1", dir)
-	if err != nil {
-		t.Fatal(err)
+	if !bytes.HasPrefix(tmpl, []byte("## What changed in v")) {
+		t.Error("the notes don't start with what changed")
 	}
-	for _, want := range []string{"Model Grimoire v0.9.1", "Windows protected your PC", "**More info**", "**Run anyway**", strings.Repeat("a", 64)} {
+	for since, want := range map[string]string{"v0.9.0": "/compare/v0.9.0...v0.9.1)", "": "/commits/v0.9.1)"} {
+		b, err := notes(tmpl, "v0.9.1", since)
+		if err != nil {
+			t.Fatal(err)
+		}
 		if !bytes.Contains(b, []byte(want)) {
-			t.Errorf("the notes lack %q", want)
+			t.Errorf("since %q, the notes lack %q", since, want)
 		}
 	}
-	if _, err := notes([]byte("{{other}}"), "v0.9.1", dir); err == nil {
+	if _, err := notes([]byte("{{other}}"), "v0.9.1", ""); err == nil {
 		t.Error("a field left unfilled")
 	}
 }

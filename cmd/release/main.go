@@ -9,7 +9,8 @@
 //	release pack -version V -exe EXE -o DIR      ModelGrimoire-portable.zip and SHA256SUMS
 //	release sign DIR                             SHA256SUMS.sig, with RELEASE_SIGNING_KEY's key
 //	release verify -version V [-key B64] DIR     check DIR as the app does, with its key (or B64)
-//	release notes -version V DIR                 the release notes from .github/release-notes.md
+//	release notes -version V [-since TAG]        the release notes from .github/release-notes.md,
+//	                                             with the changes since TAG, the release before
 //	release smoke -exe EXE [-previous EXE] [-version V]  start, load the page, read a data folder
 //	release update -previous EXE -version V [-exe EXE]  EXE, a release, updates itself to V from GitHub;
 //	                                             then a broken build beside V is rolled back;
@@ -125,6 +126,7 @@ func runRelease(name string, args []string) error {
 	out := fs.String("o", "", "where it goes")
 	exe := fs.String("exe", "", "the exe")
 	previous := fs.String("previous", "", "the previous release's exe, whose data folder the new one opens")
+	since := fs.String("since", "", "the previous release's tag, for the notes' changelog")
 	key := fs.String("key", "", "a public key in base64 to check with, instead of the app's (a dry run's)")
 	fs.Parse(args)
 	switch name {
@@ -159,7 +161,7 @@ func runRelease(name string, args []string) error {
 		if err != nil {
 			return err
 		}
-		b, err := notes(tmpl, *version, fs.Arg(0))
+		b, err := notes(tmpl, *version, *since)
 		if err != nil {
 			return err
 		}

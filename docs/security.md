@@ -639,7 +639,7 @@ Cache-Control: no-store   (API responses)
   stopped or out of time withdraws it too. While the repository is private no app can see
   a release, so neither is checked.
 - **Code signing** (Authenticode) isn't planned: SmartScreen warns on the first download of
-  each release, and the release notes say how to run the app anyway. An update the app installs
+  each release, and [install.md](install.md) says how to run the app anyway. An update the app installs
   itself doesn't meet the warning, and is checked against the Ed25519 signature.
 - The **release environment** holds the signing key, and its deployment rule lets only `v*`
   tags use it: the rule is the repository's setting, so a workflow file changed on a branch

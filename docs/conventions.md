@@ -259,10 +259,11 @@ Style Guide, with Windows' names for Windows things (PC, folder, File Explorer, 
   approves, and only the build and its checks are left. When it fails before the tag, run its
   failed jobs again, or merge a fix and run it anew. Given a tag already on `main`, it runs that
   release again.
-- **Release notes** are `.github/release-notes.md`. Before a build, its "What changed in vX.Y.Z"
-  section is written for that version, as a person using the app would meet each change; the tag
-  isn't made without it. A paragraph or a bullet there is one line, as GitHub shows a release's
-  line breaks as they are.
+- **Release notes** are `.github/release-notes.md`, and lean: a few bullets under "What changed in
+  vX.Y.Z", written before a build as a person using the app would meet each change, then the
+  links. How to install or use the app is [install.md](install.md)'s. The tag isn't made until
+  they name its version. A bullet is one line, as GitHub shows a release's line breaks as they
+  are.
 
 ## Issues
 

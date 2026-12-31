@@ -955,10 +955,8 @@ How tests are written, and the two tiers, are [conventions.md](conventions.md)'s
   3. The signature `SHA256SUMS.sig` (Ed25519) with the `release` environment's
      `RELEASE_SIGNING_KEY`, then the checks the app makes before it installs an update, with
      `ReleaseKey`.
-  4. The release, with notes from `.github/release-notes.md` (what SmartScreen shows and how to
-     run the app anyway, and links to the repository), with "What to test" after their first
-     line: the issues that the commits since the release before name with `Fixes #N`, each with
-     its title. When no commit names one, it is left out.
+  4. The release, with notes from `.github/release-notes.md`: what changed, and links to
+     [install.md](install.md) and to the commits since the release before.
   5. Once it is out, `release update` checks it as a person meets it. It first asks GitHub,
      without a token as the app does, until `releases/tags/<version>` shows the release
      published and `releases/latest` names it, saying each new answer (an app reads a 404 as

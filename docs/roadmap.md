@@ -11,9 +11,7 @@ Work that should wait is kept as an issue.
 
 ## Still to prove
 
-- The update through GitHub: the previous release finds the next one, installs it and restarts
-  into it, in the Release run. The release after v1.0.0 is the first that can show it.
-- The budgets measured on a reference PC, and written into performance.md and the release notes.
+- The budgets measured on a reference PC, and written into performance.md.
 - A walk through every screen with NVDA and the keyboard at 150 %.
 - The site at modelgrimoire.app. Until it is there, the app and its release notes link to the
   repository.
