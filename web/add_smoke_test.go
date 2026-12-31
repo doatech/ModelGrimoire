@@ -278,6 +278,8 @@ func TestTheWorkflowTab(t *testing.T) {
 	p.press("Enter")
 	neon := modelNamed(t, a, "neon.safetensors")
 	p.waitFor(`location.hash === '#/model/` + strconv.FormatInt(neon, 10) + `'`)
+	// The add box moves over for its Details, so they come before a click there.
+	p.waitFor(`document.querySelector('.model-pane')?.checkVisibility()`)
 
 	// A file that isn't a workflow says so in the well.
 	dropFile(p, "notes.json", "application/json", `{"hello": 1}`)
