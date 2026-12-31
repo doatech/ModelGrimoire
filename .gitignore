@@ -6,8 +6,6 @@
 # Data a dev run writes beside the binary or in the working folder
 /data/
 settings.json
-# ...but not the setting that keeps Claude Code's attribution off
-!/.claude/settings.json
 *.db
 *.db-wal
 *.db-shm

@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+How to work in this repository, for a coding agent.
 
 Model Grimoire: a resumable downloader and library manager for AI image models. One Go process
 serves a local JSON API, an event stream and an embedded UI (plain HTML, CSS and ES modules in

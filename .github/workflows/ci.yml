@@ -3,8 +3,8 @@ name: CI
 # A pull request that is ready runs it, and nothing reaches main but through
 # one (docs/conventions.md, "Git"). A draft runs nothing:
 # work is pushed to a draft and marked ready once it passes locally. A pull
-# request that changes only docs, the scripts, the site or the agents' settings runs
-# nothing either: GitHub holds paths-ignore against the whole pull request,
+# request that changes only docs, the scripts or the site runs nothing
+# either: GitHub holds paths-ignore against the whole pull request,
 # not the push, so a docs push to a ready pull request that also holds code
 # runs like any other. The one test that reads the docs (a token's row in
 # design.md) is in `go test -short`, which every commit runs first.
@@ -22,7 +22,6 @@ on:
       - "*.md"
       - "scripts/**"
       - "site/**"
-      - ".claude/**"
   workflow_dispatch:
 
 permissions:

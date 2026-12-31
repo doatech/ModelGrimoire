@@ -42,7 +42,7 @@ behind. Skip style and naming unless they hide a bug; gofmt, vet and staticcheck
      kills a child process at every step.
    - It reads through `fsx.OpenRead`, and tests regular files with `fsx.Regular`.
    - It handles links, junctions, other drives, a drive that's gone and read-only files.
-2. **Security invariants** (security.md, its checklist, and CLAUDE.md's list): no filesystem
+2. **Security invariants** (security.md, its checklist, and AGENTS.md's list): no filesystem
    path from the API, guards on every route, `GET` changes nothing, bounded outside input with a
    fuzz target for each parser, HTTP clients only from `httpx`, nothing secret in a log. A file
    or body from outside is read through its limit (`io.LimitReader`, `sidecar.ReadBeside`),
