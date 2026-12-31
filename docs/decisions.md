@@ -120,9 +120,9 @@ help.
 ### v1.0.0 is the first public release
 
 **Why**: the app is built and in daily use, and people using it help more now than after every
-check is ticked. What hasn't been proved yet is listed in [roadmap.md](roadmap.md), in the open.
+check is ticked.
 **Not**: a public 0.x first (a second launch to explain, for the same app); staying private until
-the list is done (an update through GitHub can be proved only from a public repository).
+every check is done (an update through GitHub can be proved only from a public repository).
 **Cost**: v1.0.0 goes out before those checks.
 
 ## The interface
