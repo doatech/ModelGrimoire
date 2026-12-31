@@ -19,11 +19,12 @@ var baseFolders = map[string]string{
 	"Illustrious": "Illustrious", "NoobAI": "NoobAI",
 	"SD 3": "SD3", "SD 3.5": "SD3.5", "SD 3.5 Medium": "SD3.5", "SD 3.5 Large": "SD3.5",
 	"Flux.1": "Flux", "Flux.1 D": "Flux", "Flux.1 S": "Flux", "Flux.1 Kontext": "Flux", "Flux.1 Krea": "Flux",
-	"Flux.2": "Flux2", "HiDream": "HiDream", "Hunyuan Video": "HunyuanVideo", "Hunyuan DiT": "HunyuanDiT",
+	"Flux.2": "Flux2", "Flux.3": "Flux3", "Flux.3 Video": "Flux3-Video", "HiDream": "HiDream", "Hunyuan Video": "HunyuanVideo", "Hunyuan DiT": "HunyuanDiT",
 	"Hunyuan Image": "HunyuanImage", "Wan 2.x": "Wan", "Wan 2.1": "Wan", "Wan 2.2": "Wan", "Wan 2.2 5B": "Wan",
 	"Wan 2.5": "Wan", "LTXV": "LTXV", "Qwen-Image": "Qwen-Image", "Chroma": "Chroma", "Lumina": "Lumina", "PixArt": "PixArt",
 	"AuraFlow": "AuraFlow", "Kolors": "Kolors", "CogVideoX": "CogVideoX", "Mochi": "Mochi", "SVD": "SVD",
 	"Stable Cascade": "StableCascade", "Z-Image": "Z-Image", "Krea 2": "Krea2", "MOSS-Image": "MOSS-Image",
+	"MiniMax H3": "MiniMax-H3", "MiniMax H3 Image": "MiniMax-H3-Image",
 }
 
 // basePrefixes match a folded spelling's start, in order: longer and more
@@ -35,12 +36,13 @@ var basePrefixes = []struct{ prefix, label string }{
 	{"sdxl", "SDXL"},
 	{"sd35m", "SD 3.5 Medium"}, {"sd35l", "SD 3.5 Large"}, {"sd35", "SD 3.5"}, {"sd3", "SD 3"},
 	{"sd2", "SD 2.x"}, {"sd1", "SD 1.5"},
-	{"flux2", "Flux.2"}, {"hidream", "HiDream"},
+	{"flux2", "Flux.2"}, {"flux3video", "Flux.3 Video"}, {"flux3", "Flux.3"}, {"hidream", "HiDream"},
 	{"hunyuandit", "Hunyuan DiT"}, {"hunyuan1", "Hunyuan DiT"}, {"hunyuanimage", "Hunyuan Image"},
 	{"hunyuan", "Hunyuan Video"}, {"hyvid", "Hunyuan Video"},
 	{"ltx", "LTXV"}, {"qwenimage", "Qwen-Image"}, {"chroma", "Chroma"}, {"lumina", "Lumina"},
 	{"pixart", "PixArt"}, {"aura", "AuraFlow"}, {"kolors", "Kolors"}, {"cogvideo", "CogVideoX"},
 	{"mochi", "Mochi"}, {"zimage", "Z-Image"}, {"krea2", "Krea 2"}, {"mossimage", "MOSS-Image"},
+	{"minimaxh3image", "MiniMax H3 Image"}, {"minimaxh3", "MiniMax H3"},
 }
 
 // baseTensors are tensor names only one base model has, read before a
@@ -48,12 +50,15 @@ var basePrefixes = []struct{ prefix, label string }{
 var baseTensors = []struct{ part, label string }{
 	{"txtfusion.layerwise_blocks.", "Krea 2"},   // ComfyUI's and a GGUF's
 	{"text_fusion.layerwise_blocks.", "Krea 2"}, // diffusers', as its LoRAs name them
+	{"mode_blocks.image.", "Flux.3"},            // diffusers', and ComfyUI's "content_mode_blocks."
+	{"proj.ffn_up_gate.", "MOSS-Image"},         // its files name no base anywhere else
 }
 
 // tensorBase is the base model a header's tensor names show, or "".
 func tensorBase(h *Header) string {
 	for _, t := range h.Tensors {
-		if !strings.Contains(t.Name, "fusion.") { // most names: one look
+		if !strings.Contains(t.Name, "fusion.") && !strings.Contains(t.Name, "mode_blocks.") &&
+			!strings.Contains(t.Name, "ffn_up") { // most names carry none
 			continue
 		}
 		for _, b := range baseTensors {
@@ -115,8 +120,9 @@ func foldBase(s string) (label string, known bool) {
 	case "qwen":
 		return "Qwen-Image", true // Civitai's label
 	}
-	if strings.HasPrefix(n, "flux") && !strings.HasPrefix(n, "flux2") {
-		rest := strings.TrimPrefix(n[len("flux"):], "1")
+	// Flux without a number is Flux.1; a later Flux is a model of its own.
+	if rest, ok := strings.CutPrefix(n, "flux"); ok && (rest == "" || rest[0] < '2' || rest[0] > '9') {
+		rest = strings.TrimPrefix(rest, "1")
 		switch {
 		case strings.HasPrefix(rest, "kontext"):
 			return "Flux.1 Kontext", true
