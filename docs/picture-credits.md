@@ -6,21 +6,21 @@ cover them.
 
 | Model | Creator | Picture |
 |---|---|---|
-| [Fantasy and Sci-Fi Art](https://civitai.com/models/751420?modelVersionId=840288) | ArtifyAI | [picture](https://civitai.com/images/29460551) |
-| [CyberRealistic Pony](https://civitai.com/models/443821?modelVersionId=2727742) | Cyberdelia | [picture](https://civitai.com/images/122928178) |
-| [Hyper Realism](https://civitai.com/models/730373?modelVersionId=980278) | AIDigitalMediaAgency | [picture](https://civitai.com/images/35818161) |
-| [Scifi Environment](https://civitai.com/models/403131?modelVersionId=2702410) | CitronLegacy | [picture](https://civitai.com/images/121720422) |
-| [Ink scenery](https://civitai.com/models/78605?modelVersionId=83390) | silvermoong | [picture](https://civitai.com/images/940385) |
-| [FLUX Image Upgrader](https://civitai.com/models/562866?modelVersionId=984672) | AIDigitalMediaAgency | [picture](https://civitai.com/images/36044219) |
-| [BOOscapes](https://civitai.com/models/60893?modelVersionId=249145) | rockerBOO | [picture](https://civitai.com/images/4166318) |
-| [AbsoluteReality](https://civitai.com/models/81458?modelVersionId=132760) | Lykon | [picture](https://civitai.com/images/1858753) |
-| [Minimalist Landscape](https://civitai.com/models/185691?modelVersionId=208494) | Pastorale | [picture](https://civitai.com/images/3319296) |
-| [Glass bottle](https://civitai.com/models/110240?modelVersionId=239506) | SoraSleep | [picture](https://civitai.com/images/3931986) |
-| [Pony Realism](https://civitai.com/models/372465?modelVersionId=914390) | ZyloO | [picture](https://civitai.com/images/32426782) |
-| [FuturisticScape](https://civitai.com/models/58764?modelVersionId=92193) | fitCorder | [picture](https://civitai.com/images/1080825) |
-| [Pixel Sorting](https://civitai.com/models/57963?modelVersionId=62408) | Listy | [picture](https://civitai.com/images/686300) |
-| [xl_more_art](https://civitai.com/models/124347?modelVersionId=152309) | ledadu | [picture](https://civitai.com/images/2287978) |
-| [Sun and Shadow](https://civitai.com/models/17824?modelVersionId=21065) | Eisthol | [picture](https://civitai.com/images/223025) |
-| [CyberRealistic](https://civitai.com/models/15003?modelVersionId=2681234) | Cyberdelia | [picture](https://civitai.com/images/120750631) |
-| [M_Scene](https://civitai.com/models/32453?modelVersionId=73033) | metalmouse | [picture](https://civitai.com/images/814926) |
-| [Zavy's Cinematic Stills](https://civitai.com/models/357530?modelVersionId=399652) | Zavy | [picture](https://civitai.com/images/8194455) |
+| [SHUTTER8](https://civitai.com/models/3070803?modelVersionId=3515934) | \_HaDeS\_ | [picture](https://civitai.com/images/152095617) |
+| [Realmforge](https://civitai.com/models/3058200?modelVersionId=3479543) | tsolful | [picture](https://civitai.com/images/149530587) |
+| [FLUX.3 Klein](https://civitai.com/models/3003556?modelVersionId=3407486) | CivitaiOfficial | [picture](https://civitai.com/images/145782228) |
+| [JANK2](https://civitai.com/models/2897086?modelVersionId=3275395) | janxd | [picture](https://civitai.com/images/141824003) |
+| [Purple Grainy](https://civitai.com/models/2329053?modelVersionId=3491847) | purplelady | [picture](https://civitai.com/images/150400070) |
+| [Hikari Anima](https://civitai.com/models/2387538?modelVersionId=3408386) | RedRayz | [picture](https://civitai.com/images/145814048) |
+| [Phone Photography](https://civitai.com/models/2537408?modelVersionId=3426517) | vizsumit | [picture](https://civitai.com/images/146669338) |
+| [Pastel](https://civitai.com/models/3004857?modelVersionId=3409162) | Aikimi | [picture](https://civitai.com/images/145846454) |
+| [Hyphoria](https://civitai.com/models/3034008?modelVersionId=3447282) | ecaj | [picture](https://civitai.com/images/148081348) |
+| [Mrpopo's Anime/Art](https://civitai.com/models/2744585?modelVersionId=3168308) | Mrpopo714 | [picture](https://civitai.com/images/137876751) |
+| [Retro Film](https://civitai.com/models/3083822?modelVersionId=3517358) | Bravikron | [picture](https://civitai.com/images/152201473) |
+| [Hassaku MOSS](https://civitai.com/models/3042737?modelVersionId=3519053) | Ikena | [picture](https://civitai.com/images/152324716) |
+| [DC Vast Expanse](https://civitai.com/models/2871922?modelVersionId=3482525) | dkpc69 | [picture](https://civitai.com/images/149744423) |
+| [Qwen 2.1 FinalCut](https://civitai.com/models/2990276?modelVersionId=3390745) | Felldude | [picture](https://civitai.com/images/144985563) |
+| [AniMOSSity](https://civitai.com/models/3010746?modelVersionId=3416779) | lonecatone23 | [picture](https://civitai.com/images/146202695) |
+| [Octane Render](https://civitai.com/models/1883576?modelVersionId=3432937) | ArsMachina | [picture](https://civitai.com/images/146992974) |
+| [PieMOSS](https://civitai.com/models/3023619?modelVersionId=3439242) | Imbrium | [picture](https://civitai.com/images/147336564) |
+| [Dissolve Style](https://civitai.com/models/245889?modelVersionId=3414000) | RalFinger | [picture](https://civitai.com/images/146063870) |
