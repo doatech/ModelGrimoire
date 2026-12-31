@@ -253,11 +253,15 @@ type updateStatus struct {
 
 // updateFrom starts previous over a new data folder, has it find version on
 // GitHub, install it and restart into it, then rolls back the broken build
-// beside it (rollBackBroken).
-func updateFrom(previous, version, broken string, out io.Writer) error {
-	gh := github{base: selfupdate.Releases, client: httpx.NewAPI(httpx.Options{UserAgent: httpx.UserAgent("release-check")})}
-	if err := gh.published(context.Background(), version, out); err != nil {
-		return err
+// beside it (rollBackBroken). With next, version's exe before it is out, it
+// asks GitHub nothing: next is staged as an install would leave it, and
+// previous started again over it.
+func updateFrom(previous, version, next, broken string, out io.Writer) error {
+	if next == "" {
+		gh := github{base: selfupdate.Releases, client: httpx.NewAPI(httpx.Options{UserAgent: httpx.UserAgent("release-check")})}
+		if err := gh.published(context.Background(), version, out); err != nil {
+			return err
+		}
 	}
 	dir, err := os.MkdirTemp("", "grimoire-update-")
 	if err != nil {
@@ -272,7 +276,7 @@ func updateFrom(previous, version, broken string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	defer l.stop()
+	defer func() { l.stop() }()
 	a, err := l.next(2 * time.Minute)
 	if err != nil {
 		return fmt.Errorf("the previous release: %w", err)
@@ -285,11 +289,27 @@ func updateFrom(previous, version, broken string, out io.Writer) error {
 	if err := a.do("POST", "/api/collections", map[string]string{"name": kept}, nil); err != nil {
 		return err
 	}
-	if err := find(a, version); err != nil {
-		return fmt.Errorf("%s: %w", from, err)
-	}
-	if err := a.do("POST", "/api/update/install", map[string]bool{"restart": true}, nil); err != nil {
-		return err
+	how := "found %s on GitHub, installed it and restarted into it"
+	if next != "" {
+		how = "started again into %s, staged beside it"
+		if err := l.stop(); err != nil {
+			return err
+		}
+		if err := stage(data, exe, next, from, version); err != nil {
+			return err
+		}
+		again, err := launch(exe, data, out)
+		if err != nil {
+			return err
+		}
+		l = again
+	} else {
+		if err := find(a, version); err != nil {
+			return fmt.Errorf("%s: %w", from, err)
+		}
+		if err := a.do("POST", "/api/update/install", map[string]bool{"restart": true}, nil); err != nil {
+			return err
+		}
 	}
 	// The download, its checks, the restart and the swap.
 	b, err := l.next(5 * time.Minute)
@@ -309,7 +329,7 @@ func updateFrom(previous, version, broken string, out io.Writer) error {
 	if err := reportedIn(data, version, time.Minute); err != nil {
 		return err
 	}
-	fmt.Fprintf(l.out, "%s found %s on GitHub, installed it and restarted into it\n", from, version)
+	fmt.Fprintf(l.out, "%s "+how+"\n", from, version)
 	if err := l.stop(); err != nil {
 		return err
 	}

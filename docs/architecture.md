@@ -966,7 +966,8 @@ How tests are written, and the two tiers, are [conventions.md](conventions.md)'s
      this check, with a warning: no app can see it, so the check could only fail and withdraw it.
 
   Run by hand, a second job makes a dry run: read-only, no environment, signed with a key made
-  for the run, nothing published, the files kept as the run's artifact.
+  for the run, nothing published, the files kept as the run's artifact. It makes step 6's check
+  too, with the new exe staged beside the previous release instead of found on GitHub.
 - The signing key is made once with `go run ./cmd/release keygen FILE`: the private half
   becomes the `release` environment's `RELEASE_SIGNING_KEY` secret (and the file is deleted),
   the public half `ReleaseKey` in `internal/selfupdate/key.go`. The environment's deployment
