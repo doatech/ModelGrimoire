@@ -957,7 +957,8 @@ How tests are written, and the two tiers, are [conventions.md](conventions.md)'s
      "no release yet", so a private repository or a draft would read as "nothing newer").
      Then the previous release, copied to a folder of its own over a new data folder, finds it
      on GitHub, installs it and restarts into it (Install and restart, through the API), keeping
-     a collection made before; then a broken build (`internal/app/testdata/broken`, which
+     a collection made before; it is stopped only once it has reported in, as one stopped sooner
+     is rolled back; then a broken build (`internal/app/testdata/broken`, which
      changes the database and exits) staged beside it is rolled back at the next start, the
      database copy put back. When that check fails, is stopped or runs out of time, the release
      goes back to a draft, which `releases/latest` doesn't offer. A prerelease isn't

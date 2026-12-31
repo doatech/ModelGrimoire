@@ -306,11 +306,32 @@ func updateFrom(previous, version, broken string, out io.Writer) error {
 	if err := b.hasCollection(kept); err != nil {
 		return err
 	}
+	if err := reportedIn(data, version, time.Minute); err != nil {
+		return err
+	}
 	fmt.Fprintf(l.out, "%s found %s on GitHub, installed it and restarted into it\n", from, version)
 	if err := l.stop(); err != nil {
 		return err
 	}
 	return rollBackBroken(exe, data, version, broken, out)
+}
+
+// reportedIn waits up to d until version, swapped in over data, has reported
+// that it started (selfupdate.Started) and removed the swap's journal. It
+// serves, and says in Activity that it was updated, a moment before: stopped
+// in between, it hadn't started, and the old exe is rightly put back.
+func reportedIn(data, version string, d time.Duration) error {
+	update := filepath.Join(data, "update")
+	for deadline := time.Now().Add(d); ; time.Sleep(20 * time.Millisecond) {
+		report, err := os.ReadFile(filepath.Join(update, "started"))
+		_, journal := os.Stat(filepath.Join(update, "applying.json"))
+		if err == nil && strings.TrimSpace(string(report)) == "started "+version && errors.Is(journal, os.ErrNotExist) {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("%s serves but didn't report in within %s: its report is %q (%v), its journal %v", version, d, report, err, journal)
+		}
+	}
 }
 
 // github asks GitHub's API what the app asks it: anonymously, as an app
