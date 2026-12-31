@@ -6,7 +6,7 @@ name: CI on Windows
 # packages read (testdata, migrations), the modules, the notices. A
 # pull request that changes only the UI's files runs Linux alone; its exe is
 # had by running this by hand on its branch. The whole suite runs on Linux,
-# and on Windows before a release is built (release.yml).
+# and on Windows before a release is tagged (dry-run.yml).
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]

@@ -151,6 +151,9 @@ everywhere, so anyone (or any agent) can pick up any file.
 - `go test ./...` is everything, about three minutes: before a pull request, and in CI.
 - A test that takes two seconds or more belongs to the full tier: it starts with
   `if testing.Short() { t.Skip("builds the exe") }`, saying what makes it slow.
+- **What passed isn't run again.** The same tests on the same commit, on the same system, prove
+  nothing new, and each round is another chance for a slow runner to fail one: a workflow or a
+  step that repeats one needs a reason of its own.
 - The measurements (`MG_BUDGETS`, `MG_LARGE`) and the long tests (the 10 GB kill, the fuzz pass
   past the seeds) run in their own workflows, by hand ([performance.md](performance.md)).
 
@@ -193,7 +196,7 @@ everywhere, so anyone (or any agent) can pick up any file.
   sets another size, and the Long tests workflow runs it at 10 GB.
 - Windows-only behaviour is tested in `_windows_test.go`. On a pull request that changes Go
   code CI runs the packages that name Windows on Windows (but `web` and `cmd/release`); a
-  release runs the whole suite there.
+  release's dry run runs the whole suite there.
 - A path a test expects is built as the system writes it (`filepath`), and two folders are
   compared with `os.SameFile`: on Windows a temporary folder may be named short (`RUNNER~1`).
 - Tests read like the spec: `TestResumeRefusesChangedETag`, not `TestResume3`.
@@ -238,8 +241,8 @@ Style Guide, with Windows' names for Windows things (PC, folder, File Explorer, 
   passes here (`scripts/check.sh`), mark it ready: that is its CI run. Push to a ready pull request
   only to fix what its run found. Never merge a red pull request; merged when green: the owner's
   rebase-merged, keeping the small commits; anyone else's squash-merged.
-- **The race detector** runs before each build, not on a pull request: it makes the suite
-  several times slower. Run `scripts/check.sh race` here after a change to
+- **The race detector** runs before each release is tagged, not on a pull request: it
+  makes the suite several times slower. Run `scripts/check.sh race` here after a change to
   concurrency.
 - **Commit messages**: the title is a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/),
   `type(scope): subject`, at most 72 characters: `fix(library): keep the cursor on its
@@ -249,8 +252,11 @@ Style Guide, with Windows' names for Windows things (PC, folder, File Explorer, 
   file relies on has `!` before the colon and a `BREAKING CHANGE:` line in the body. The body
   says why, when it isn't obvious. `Fixes #N` when it closes an issue.
 - **Builds** are `vX.Y.Z` tags on `main`, made by the Tag a release workflow
-  (`.github/workflows/tag.yml`) run on `main` with the version. Given a tag already on `main`,
-  it runs that release again.
+  (`.github/workflows/tag.yml`) run on `main` with the version. It runs every test and a dry
+  run first, so none is made by hand before it, and tags only what passed; then the owner
+  approves, and only the build and its checks are left. When it fails before the tag, run its
+  failed jobs again, or merge a fix and run it anew. Given a tag already on `main`, it runs that
+  release again.
 - **Release notes** are `.github/release-notes.md`. Before a build, its "What changed in vX.Y.Z"
   section is written for that version, as a person using the app would meet each change; the tag
   isn't made without it. A paragraph or a bullet there is one line, as GitHub shows a release's

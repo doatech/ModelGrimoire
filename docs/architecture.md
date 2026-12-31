@@ -907,9 +907,9 @@ How tests are written, and the two tiers, are [conventions.md](conventions.md)'s
   `cmd/release`) and the exe's build (`ci-windows.yml`), only when the pull request changes Go
   code, what the packages read, the modules or the notices, as it is the slower run. Each
   starts from a build cache made on `main` (`warm.yml`, weekly and when `go.mod` or `go.sum`
-  change there). Before a release is built, the whole suite runs under `-race` on Linux and
-  on Windows. A smoke test that fails logs the server's jobs and the end of its log, so a wait on its
-  work that timed out says why.
+  change there). Before a release is tagged, the whole suite runs once under `-race` on Linux
+  and once on Windows (`dry-run.yml`), and not again after. A smoke test that fails logs the
+  server's jobs and the end of its log, so a wait on its work that timed out says why.
 - A pull request's CI kills and resumes a 256 MiB download and runs the fuzz seeds; the Long
   tests workflow (`long.yml`), run by hand, kills and resumes a 10 GB one and fuzzes every
   target past its seeds, on Linux, keeping the inputs that fail as its artifact.
@@ -927,31 +927,39 @@ How tests are written, and the two tiers, are [conventions.md](conventions.md)'s
   from a `.syso` that `go run ./cmd/release syso -version v1.2.3` writes as
   `cmd/modelgrimoire/rsrc_windows_amd64.syso` (ignored by Git): a COFF object of one `.rsrc`
   section that `go build` links. A test links one into a Windows exe and reads it back.
-- **The Release workflow** (`.github/workflows/release.yml`) runs on a `v*` tag on `main`,
-  pushed, or run by hand on the tag with `publish`. The Tag a release workflow
-  (`tag.yml`), run on `main` with a version, tags `main`'s head (or finds the tag there) and
-  starts it so, as a tag pushed with the workflow's token starts nothing. A draft left by a
-  withdrawn release of the same version is deleted before the release is made again. On
-  Windows, in order:
-  1. The whole suite (a pull request runs only the packages that name Windows).
-  2. `release build`, the same in both of the workflow's jobs: the `.syso`, the build, the
+- **The Tag a release workflow** (`.github/workflows/tag.yml`) makes a release: run on `main`
+  with a version, it checks the version and its notes, makes a dry run of `main`'s head, tags
+  that commit once it passed, and starts the Release workflow on the tag with `publish` (a tag
+  pushed with the workflow's token starts nothing). Given a tag already on `main`, it only
+  starts that release again. A tag can't be made again, so what fails is found before it.
+- **The dry run** (`dry-run.yml`) is all the testing a release gets: the whole suite under
+  `-race` on Linux and, beside it, on Windows (a pull request runs only the packages that name
+  Windows); then, on Windows, steps 1 to 3 below, signed with a key made for the run, and step
+  5's check with the new exe staged beside the previous release instead of found on GitHub. It
+  is read-only, names no environment and publishes nothing; the files are the run's artifact.
+  The Release workflow run by hand without `publish` is a dry run alone.
+- **The Release workflow** (`release.yml`) runs on a `v*` tag on `main` and waits for the
+  owner's approval, the `release` environment's rule. It runs no test again, but for a tag
+  pushed by hand, which has a dry run first. A draft left by a withdrawn release of the same
+  version is deleted before the release is made again. On Windows, in order:
+  1. `release build`, the same as in the dry run: the `.syso`, the build, the
      notices check, and a smoke test (`release smoke`: start on a free port, load the page, read
      the version, over a data folder the previous release made first; only "no release yet"
      skips that, any other failure to fetch it stops the release).
-  3. `ModelGrimoire-portable.zip` (the exe, `VERSION`, `LICENSE`, `NOTICE`,
+  2. `ModelGrimoire-portable.zip` (the exe, `VERSION`, `LICENSE`, `NOTICE`,
      `THIRD-PARTY-NOTICES.txt`, the same bytes for the same files) and `SHA256SUMS`; then the
      Linux build, the notices checked against both builds, and
      `ModelGrimoire-linux-amd64.tar.gz` (a `ModelGrimoire` folder holding `modelgrimoire`,
      runnable, and the same files), its line added to `SHA256SUMS`. Its smoke test runs where
      the tool runs on Linux (`TestSmokeStartsTheExe` in CI's Linux job starts a Linux build).
-  4. The signature `SHA256SUMS.sig` (Ed25519) with the `release` environment's
+  3. The signature `SHA256SUMS.sig` (Ed25519) with the `release` environment's
      `RELEASE_SIGNING_KEY`, then the checks the app makes before it installs an update, with
      `ReleaseKey`.
-  5. The release, with notes from `.github/release-notes.md` (what SmartScreen shows and how to
+  4. The release, with notes from `.github/release-notes.md` (what SmartScreen shows and how to
      run the app anyway, and links to the repository), with "What to test" after their first
      line: the issues that the commits since the release before name with `Fixes #N`, each with
      its title. When no commit names one, it is left out.
-  6. Once it is out, `release update` checks it as a person meets it. It first asks GitHub,
+  5. Once it is out, `release update` checks it as a person meets it. It first asks GitHub,
      without a token as the app does, until `releases/tags/<version>` shows the release
      published and `releases/latest` names it, saying each new answer (an app reads a 404 as
      "no release yet", so a private repository or a draft would read as "nothing newer").
@@ -964,10 +972,6 @@ How tests are written, and the two tiers, are [conventions.md](conventions.md)'s
      goes back to a draft, which `releases/latest` doesn't offer. A prerelease isn't
      offered, so it isn't checked. While the repository is private the release is made without
      this check, with a warning: no app can see it, so the check could only fail and withdraw it.
-
-  Run by hand, a second job makes a dry run: read-only, no environment, signed with a key made
-  for the run, nothing published, the files kept as the run's artifact. It makes step 6's check
-  too, with the new exe staged beside the previous release instead of found on GitHub.
 - The signing key is made once with `go run ./cmd/release keygen FILE`: the private half
   becomes the `release` environment's `RELEASE_SIGNING_KEY` secret (and the file is deleted),
   the public half `ReleaseKey` in `internal/selfupdate/key.go`. The environment's deployment

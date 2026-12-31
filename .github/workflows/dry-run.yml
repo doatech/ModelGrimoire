@@ -1,0 +1,119 @@
+name: Dry run of a release
+
+# Everything a release is held to, before its tag is made: the Tag a release
+# workflow calls this (tag.yml), then tags the commit it passed on, and the
+# Release workflow (release.yml) runs no test again. The whole suite runs
+# here on Windows, where a pull request ran only the packages with Windows
+# code, and under the race detector on Linux, which a pull request skips.
+# The build is the release's: the smoke test over the previous release's data
+# folder, the previous release swapping the new one in, the signature (with a
+# key made for the run) and the app's own checks of it.
+#
+# It has read-only access and no environment, and publishes nothing; its
+# files are the run's artifact. The Release workflow calls it too, run by
+# hand without publish or by a tag pushed by hand. The 10 GB kill test and
+# the fuzz pass are the Long tests workflow's, by hand (long.yml).
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: "The version it builds, as v1.2.3"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  race:
+    name: Tests with the race detector
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # The cache comes back with its first build's times, and Go deletes
+      # what a run's first command doesn't use once that is 5 days old (a
+      # trim, at most daily): a trim noted as just made keeps it whole.
+      - name: Keep the build cache whole
+        run: d="$(go env GOCACHE)" && mkdir -p "$d" && date +%s > "$d/trim.txt"
+      - run: go test -race -count=1 ./...
+
+  windows:
+    name: Tests and build on Windows
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # The cache comes back with its first build's times, and Go deletes
+      # what a run's first command doesn't use once that is 5 days old (a
+      # trim, at most daily): a trim noted as just made keeps it whole.
+      - name: Keep the build cache whole
+        run: d="$(go env GOCACHE)" && mkdir -p "$d" && date +%s > "$d/trim.txt"
+
+      - name: The version
+        run: echo "$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' || { echo "::error::$VERSION isn't v1.2.3"; exit 1; }
+
+      # On a slow runner internal/library alone nears go test's 10 minutes.
+      - name: Tests
+        run: go test -count=1 -timeout 20m ./...
+
+      # The smoke test opens a data folder the last release made. Only "no
+      # release yet" skips it; any other failure stops the run.
+      - name: The previous release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p previous
+          if ! tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>&1)"; then
+            case "$tag" in
+              *"release not found"*) echo "No release before this one: the smoke test starts on an empty data folder."; exit 0 ;;
+              *) echo "::error::The previous release couldn't be found: $tag"; exit 1 ;;
+            esac
+          fi
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern ModelGrimoire-portable.zip --dir previous
+          pwsh -NoProfile -Command "Expand-Archive previous/ModelGrimoire-portable.zip -DestinationPath previous"
+          echo "PREVIOUS=previous/ModelGrimoire.exe" >> "$GITHUB_ENV"
+
+      - name: Build, notices, smoke test, zip and sums
+        run: go run ./cmd/release build -version "$VERSION" -o release ${PREVIOUS:+-previous "$PREVIOUS"}
+
+      # What the release's own check does once it is out, but for GitHub: a
+      # tag can't be made again, so a swap that fails is found here.
+      - name: The previous release swaps this one in
+        if: env.PREVIOUS != ''
+        timeout-minutes: 10
+        run: go run ./cmd/release update -previous "$PREVIOUS" -version "$VERSION" -exe release/build/ModelGrimoire.exe
+
+      - name: Sign and check with a key made for the run
+        run: |
+          go run ./cmd/release keygen "$RUNNER_TEMP/dry-run.key" | tee "$RUNNER_TEMP/keygen.txt"
+          RELEASE_SIGNING_KEY="$(cat "$RUNNER_TEMP/dry-run.key")" go run ./cmd/release sign release
+          rm "$RUNNER_TEMP/dry-run.key"
+          go run ./cmd/release verify -version "$VERSION" -key "$(tail -n 1 "$RUNNER_TEMP/keygen.txt")" release
+          go run ./cmd/release notes -version "$VERSION" release > release/notes.md
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dry-run-${{ inputs.version }}
+          path: |
+            release/ModelGrimoire-portable.zip
+            release/ModelGrimoire-linux-amd64.tar.gz
+            release/SHA256SUMS
+            release/SHA256SUMS.sig
+            release/notes.md
+          retention-days: 7
