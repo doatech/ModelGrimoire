@@ -12,8 +12,8 @@ Personal project, GPL-3.0-or-later.
 ```bash
 go test -short ./...                          # the working loop, under a minute
 go test -short -run TestName ./internal/queue # one test
-scripts/check.sh                              # what CI's Linux job runs; prints only what failed
-scripts/check.sh race                         # the same under -race, after a change to concurrency
+scripts/check.sh                              # lint, every test of the packages changed, the others' quick ones
+scripts/check.sh race                         # every test under -race, after a change to concurrency
 go run ./cmd/modelgrimoire -no-gui -dev       # the app, UI from web/static on disk; prints its address
 ```
 
@@ -52,7 +52,8 @@ The package layers and the UI's layers are enforced by tests (`internal/archtest
 ## Workflow
 
 - A branch and a draft pull request for each piece of work; never push to `main` or push a tag.
-- CI runs only on a ready pull request. When `scripts/check.sh` passes, mark it ready; after that,
+- CI runs only on a ready pull request, and runs every test: don't run the whole suite here
+  first. When `scripts/check.sh` passes, mark it ready; after that,
   push only to fix what its run found. Wait for the result rather than polling, and merge when
   green with `gh api -X PUT repos/doatech/ModelGrimoire/pulls/N/merge -f merge_method=rebase`.
 - A change to the code that moves, renames, links or deletes the person's files, or to a

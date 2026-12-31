@@ -1,14 +1,32 @@
 #!/bin/bash
-# Everything CI's Linux job checks, in one call that prints only what failed: a session pays
+# What CI's Linux job checks, in one call that prints only what failed: a session pays
 # for every line it reads and every call it makes.
-#   check.sh         before a pull request is marked ready: go test ./...
-#   check.sh race    the race detector, as a build runs it: go test -race -count=1 ./...
+#   check.sh         before a pull request is marked ready: every test of the packages changed
+#                    since main, and the quick tests (-short) of the others; CI runs them all.
+#                    A change to go.mod or go.sum is every package's.
+#   check.sh full    every test, as CI: go test ./...
+#   check.sh race    the race detector, as a release's dry run: go test -race -count=1 ./...
 # Exits 0 when everything passed. The last line is the result, with the commit it was run on.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
-tests=(go test ./...)
-[ "${1:-}" = race ] && tests=(go test -race -count=1 ./...)
+mode="${1:-changed}"
+case "$mode" in changed | full | race) ;; *) echo "check: no such run: $mode (full, race or nothing)"; exit 2 ;; esac
+
+# changed: the packages (as ./dir) with a file changed since main, committed or not. A file in
+# no package's folder (testdata, a migration, web/static) is the nearest one's above it.
+changed() {
+  local base files dirs d
+  base="$(git merge-base HEAD origin/main)" || return 1
+  files="$(git diff --name-only --no-renames "$base" && git ls-files --others --exclude-standard)" || return 1
+  if grep -qxE 'go\.(mod|sum)' <<<"$files"; then echo ./...; return; fi
+  dirs="$(go list -f '{{.Dir}}' ./...)" || return 1
+  while IFS= read -r d; do
+    while d="$(dirname "$d")" && [ "$d" != . ]; do
+      if grep -qxF "$PWD/$d" <<<"$dirs"; then echo "./$d"; break; fi
+    done
+  done <<<"$files" | sort -u
+}
 
 # A failing step's whole output is kept, and its path printed: what is shown of it can miss
 # the line that mattered (#330).
@@ -71,7 +89,21 @@ shown() {
 fmt() { local l; l="$(gofmt -l .)" && [ -z "$l" ] || { echo "$l"; return 1; }; }
 win() { GOOS=windows "$@"; }
 # The packages that passed say nothing.
-run_tests() { "${tests[@]}" 2>&1 | grep -v -e '^ok ' -e 'no test files'; return "${PIPESTATUS[0]}"; }
+quiet() { "$@" 2>&1 | grep -v -e '^ok ' -e 'no test files'; return "${PIPESTATUS[0]}"; }
+run_tests() {
+  local full quick failed=0
+  case "$mode" in
+    race) quiet go test -race -count=1 ./...; return ;;
+    full) quiet go test ./...; return ;;
+  esac
+  full="$(changed)" || { echo "the packages changed since origin/main couldn't be told: fetch it, or run check.sh full"; return 1; }
+  if [ "$full" = ./... ]; then quiet go test ./...; return; fi
+  quick="$(go list -f '{{.Dir}}' ./... | sed "s|^$PWD|.|" | grep -vxF -e "${full:-none}")"
+  # Unquoted: a package a word.
+  [ -z "$full" ] || quiet go test $full || failed=1
+  [ -z "$quick" ] || quiet go test -short $quick || failed=1
+  return "$failed"
+}
 
 step gofmt fmt
 step modules bash -c 'go mod verify >/dev/null && go mod tidy -diff'
@@ -88,7 +120,7 @@ step tests run_tests
 
 at="$(git rev-parse --short HEAD)"
 [ -n "$(git status --porcelain)" ] && at="$at with uncommitted changes"
-[ "${tests[1]}" = test ] && at="$at (${tests[*]})"
+at="$at ($mode)"
 if [ ${#failed[@]} -eq 0 ]; then
   echo "check: all passed at $at"
 else

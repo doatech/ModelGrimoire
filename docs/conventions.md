@@ -148,7 +148,9 @@ everywhere, so anyone (or any agent) can pick up any file.
 - `go test -short ./...` is the working loop: under a minute, most of it the JavaScript unit
   tests. It skips what drives a browser over the DevTools protocol, builds the exe, kills a
   child process or downloads over loopback for seconds.
-- `go test ./...` is everything, about three minutes: before a pull request, and in CI.
+- `go test ./...` is everything, about three minutes: CI's run. Before a pull request is marked
+  ready, `scripts/check.sh` runs every test of the packages it changes and the quick ones of the
+  others (`scripts/check.sh full` runs them all).
 - A test that takes two seconds or more belongs to the full tier: it starts with
   `if testing.Short() { t.Skip("builds the exe") }`, saying what makes it slow.
 - **What passed isn't run again.** The same tests on the same commit, on the same system, prove
