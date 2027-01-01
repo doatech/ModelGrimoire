@@ -983,7 +983,8 @@ How tests are written, and the two tiers, are [conventions.md](conventions.md)'s
 
 `site/` is the public site for modelgrimoire.app, apart from the app: one short page of plain HTML
 and CSS that points to the repository, with no build step, served as the folder is. Its one script,
-`glow.js`, lights glyphs behind the page at random near the pointer; the page is whole without it.
+`aether.js`, draws the mist and the globe of glyphs behind the page in WebGL 2. It holds still for
+reduced motion or on a slow computer, and the page is whole without it.
 Cloudflare Workers hosts it, set up by `wrangler.jsonc`: a deploy from `main` serves the folder,
 and `worker.js` redirects modelgrimoire.com and the www names to modelgrimoire.app.
 `.assetsignore` keeps those files out of what is served.
