@@ -69,6 +69,8 @@ void main() {
   float in_ = smoothstep(.002, -.002, deep), lit = smoothstep(-.2, 1., n.y * .75 - n.x * .5) * globe.w;
   c *= mix(1., .8, in_ * globe.w);
   c += vec3(.48, .56, 1.) * lit * mix(.13 * exp(-deep * 15.), .05 * exp(deep * 2.6) + .15 * exp(deep * 22.), in_);
+  // Faint, and nearly the app's own neutral grey.
+  c = mix(vec3(dot(c, vec3(.3, .55, .15))), c, .42) * .58;
   o = vec4(vec3(.0353) + c + (dither(gl_FragCoord.xy) - .5) / 255., 1.);
 }`;
 
@@ -94,13 +96,13 @@ void main() {
 const LINE_LIGHT = `#version 300 es
 precision highp float;
 in float side; flat in float v; out vec4 o;
-void main() { o = vec4(vec3(.62, .70, 1.) * v * (1. - side * side), 0.); }`;
+void main() { o = vec4(vec3(.46, .48, .56) * v * (1. - side * side), 0.); }`;
 const GLYPH_LIGHT = `#version 300 es
 precision highp float;
 uniform sampler2D ink; in vec2 uv; flat in vec3 v; out vec4 o;
 void main() {
   vec2 i = texture(ink, uv, v.z).rg;
-  o = vec4(vec3(.72, .78, 1.) * i.r * v.x + vec3(.45, .55, 1.) * i.g * v.y, 0.);
+  o = vec4(vec3(.62, .64, .72) * i.r * v.x + vec3(.34, .37, .50) * i.g * v.y, 0.);
 }`;
 
 // Made-up glyphs, each around 0,0 and about 28 across; img/glyphs.svg has the same ones.
@@ -280,7 +282,7 @@ async function start() {
         const size = g.size * gr;
         // A glyph lies on the globe's surface, so it narrows towards the edge.
         const k = hypot(nx, nz) || 1, e = mote ? [1, 0] : turned([nz / k, 0, -nx / k]), u = mote ? [0, 1] : turned([-nx * ny / k, k, -nz * ny / k]);
-        out.push(px, py, e[0] * size, -e[1] * size, -u[0] * size, u[1] * size, g.kind, (mote ? .3 + .6 * pulse : .34 + .5 * pulse + .8 * lit) * a, (mote ? .12 + .5 * pulse + .3 * lit : .05 + .45 * pulse + 1.1 * lit) * a, mote ? 0 : .2);
+        out.push(px, py, e[0] * size, -e[1] * size, -u[0] * size, u[1] * size, g.kind, (mote ? .3 + .6 * pulse : .22 + .42 * pulse + .95 * lit) * a, (mote ? .12 + .5 * pulse + .3 * lit : .05 + .45 * pulse + 1.1 * lit) * a, mote ? 0 : .2);
       }
       RINGS.forEach(([size, tilt, turn, speed], i) => {
         const edge = size === 1, N = 240, ct = cos(tilt), st = sin(tilt), cu = cos(turn + time * speed), su = sin(turn + time * speed);
