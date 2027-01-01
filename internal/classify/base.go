@@ -24,7 +24,7 @@ var baseFolders = map[string]string{
 	"Wan 2.5": "Wan", "LTXV": "LTXV", "Qwen-Image": "Qwen-Image", "Chroma": "Chroma", "Lumina": "Lumina", "PixArt": "PixArt",
 	"AuraFlow": "AuraFlow", "Kolors": "Kolors", "CogVideoX": "CogVideoX", "Mochi": "Mochi", "SVD": "SVD",
 	"Stable Cascade": "StableCascade", "Z-Image": "Z-Image", "Krea 2": "Krea2", "MOSS-Image": "MOSS-Image",
-	"MiniMax H3": "MiniMax-H3", "MiniMax H3 Image": "MiniMax-H3-Image",
+	"MiniMax H3": "MiniMax-H3", "MiniMax H3 Image": "MiniMax-H3-Image", "MAGI-2": "MAGI-2", "MAGI-2.5": "MAGI-2.5",
 }
 
 // basePrefixes match a folded spelling's start, in order: longer and more
@@ -43,6 +43,7 @@ var basePrefixes = []struct{ prefix, label string }{
 	{"pixart", "PixArt"}, {"aura", "AuraFlow"}, {"kolors", "Kolors"}, {"cogvideo", "CogVideoX"},
 	{"mochi", "Mochi"}, {"zimage", "Z-Image"}, {"krea2", "Krea 2"}, {"mossimage", "MOSS-Image"},
 	{"minimaxh3image", "MiniMax H3 Image"}, {"minimaxh3", "MiniMax H3"},
+	{"magi25", "MAGI-2.5"}, {"magi2", "MAGI-2"},
 }
 
 // baseTensors are tensor names only one base model has, read before a
@@ -52,13 +53,14 @@ var baseTensors = []struct{ part, label string }{
 	{"text_fusion.layerwise_blocks.", "Krea 2"}, // diffusers', as its LoRAs name them
 	{"mode_blocks.image.", "Flux.3"},            // diffusers', and ComfyUI's "content_mode_blocks."
 	{"proj.ffn_up_gate.", "MOSS-Image"},         // its files name no base anywhere else
+	{"pre_adapter.video_embedder.", "MAGI-2"},   // Sand.ai's, and ComfyUI's single files
 }
 
 // tensorBase is the base model a header's tensor names show, or "".
 func tensorBase(h *Header) string {
 	for _, t := range h.Tensors {
 		if !strings.Contains(t.Name, "fusion.") && !strings.Contains(t.Name, "mode_blocks.") &&
-			!strings.Contains(t.Name, "ffn_up") { // most names carry none
+			!strings.Contains(t.Name, "ffn_up") && !strings.Contains(t.Name, "pre_adapter.") { // most names carry none
 			continue
 		}
 		for _, b := range baseTensors {

@@ -21,17 +21,19 @@ var (
 	// Besides these, LyCORIS' .hada_w1_a and .lokr_w1 mark a LoRA, and
 	// input_hint_block a ControlNet.
 	loraMarks       = []string{"lora_down", "lora_up", ".lora_a.", ".lora_b.", ".lora_A.", ".lora_B."}
+	loraEnds        = []string{".lora_a", ".lora_b", ".lora_A", ".lora_B"} // MAGI-2's LoRAs end there, with no ".weight"
 	loraPrefixes    = []string{"lora_unet_", "lora_te_", "lora_te1_", "lora_te2_"}
 	controlNetMarks = []string{"control_model.", "controlnet_cond_embedding"}
 	// The first blocks of the denoisers: Stable Diffusion's UNet, MMDiT
 	// (SD 3), Flux and Hunyuan's double and single blocks, the
 	// transformers of Qwen-Image, LTXV, HiDream, AuraFlow, Lumina, Wan and
-	// MOSS-Image, and Krea 2's text fusion and MiniMax H3's token refiner
-	// (their blocks are plain "blocks.").
+	// MOSS-Image, Krea 2's text fusion and MiniMax H3's token refiner (their
+	// blocks are plain "blocks."), and MAGI-2's adapters and blocks, whose
+	// "layers.N.mlp" would read as a language model's.
 	denoiserPrefixes = []string{"model.diffusion_model.", "diffusion_model.", "double_blocks.", "single_blocks.",
 		"joint_blocks.", "input_blocks.", "time_embedding.", "transformer_blocks.", "single_transformer_blocks.",
 		"double_stream_blocks.", "single_stream_blocks.", "double_layers.", "noise_refiner.", "patch_embedding.",
-		"txtfusion.", "token_refiner."}
+		"txtfusion.", "token_refiner.", "pre_adapter.", "block.layers."}
 	vaePrefixes      = []string{"encoder.down", "decoder.up", "quant_conv", "post_quant_conv"}
 	besidePrefixes   = []string{"cond_stage_model.", "conditioner.", "text_encoders.", "text_encoder."}
 	textEncoderMarks = []string{"text_model.encoder.layers.", "encoder.block.0.layer."}
@@ -50,7 +52,7 @@ func readSigns(h *Header) signs {
 		// Most names carry no mark. A first look for a short part of the
 		// marks, starting with a letter names seldom have, keeps a
 		// checkpoint's thousands of names fast.
-		s.lora = s.lora || strings.Contains(n, "lora") && (containsAny(n, loraMarks) || prefixAny(n, loraPrefixes)) ||
+		s.lora = s.lora || strings.Contains(n, "lora") && (containsAny(n, loraMarks) || suffixAny(n, loraEnds) || prefixAny(n, loraPrefixes)) ||
 			strings.Contains(n, "w1") && (strings.Contains(n, ".hada_w1_a") || strings.Contains(n, ".lokr_w1"))
 		s.controlNet = s.controlNet || strings.Contains(n, "control") && containsAny(n, controlNetMarks) ||
 			strings.Contains(n, "input_hint_block")
@@ -176,6 +178,15 @@ func containsAny(s string, subs []string) bool {
 func prefixAny(s string, prefixes []string) bool {
 	for _, p := range prefixes {
 		if strings.HasPrefix(s, p) {
+			return true
+		}
+	}
+	return false
+}
+
+func suffixAny(s string, suffixes []string) bool {
+	for _, x := range suffixes {
+		if strings.HasSuffix(s, x) {
 			return true
 		}
 	}

@@ -678,7 +678,8 @@ Rules, first match wins:
    `joint_blocks.`, and the other denoisers' first blocks: `input_blocks.`, `time_embedding.`,
    `transformer_blocks.`, `single_transformer_blocks.`, `double_stream_blocks.`,
    `single_stream_blocks.`, `double_layers.`, `noise_refiner.`, `patch_embedding.`, and Krea 2's
-   `txtfusion.` and MiniMax H3's `token_refiner.`, as their blocks are plain `blocks.`) with a VAE
+   `txtfusion.` and MiniMax H3's `token_refiner.`, as their blocks are plain `blocks.`, and MAGI-2's
+   `pre_adapter.` and `block.layers.`) with a VAE
    (`first_stage_model.`, `vae.`) or text encoder (`cond_stage_model.`, `conditioner.`,
    `text_encoders.`, or a text encoder's layers) alongside → checkpoint; alone → diffusion model.
 4. VAE prefixes (`encoder.down`, `decoder.up`, `quant_conv`, `post_quant_conv`, also under
@@ -710,7 +711,7 @@ names only one base model has, then kohya, GGUF architecture, `modelspec.archite
 base subfolder the file sits in. The tensor names come first because a conversion may name
 another model's architecture: a GGUF of Krea 2 says `qwen_image`, and its `txtfusion.` tensors
 say Krea 2 (a LoRA's `text_fusion.`). `mode_blocks.image.` says Flux.3 and `proj.ffn_up_gate.`
-MOSS-Image, whose files often name no base. A subfolder
+MOSS-Image, whose files often name no base, and `pre_adapter.video_embedder.` MAGI-2. A subfolder
 under a kind folder counts only when its name *is* a base model (`loras/SDXL`, not
 `loras/sdxl_characters`). Spellings fold to one label (`sd15`, `SD 1.5`, `sd1.5` are one), and
 each label has a folder for base subfolders, shared by a family:
@@ -725,6 +726,7 @@ each label has a folder for base subfolders, shared by a family:
 | Flux.1, Flux.1 D, S, Kontext, Krea; Flux.2 | Flux; Flux2 | `flux1`, `flux-1-dev`, `flux` |
 | Flux.3; Flux.3 Video | Flux3; Flux3-Video | Flux.3 Klein, `flux-3-image-klein`; Flux 3 Video |
 | MiniMax H3; MiniMax H3 Image | MiniMax-H3; MiniMax-H3-Image | `minimax_h3`; `minimax_h3_image` |
+| MAGI-2; MAGI-2.5 | the same | `magi2`, MAGI-2 Preview |
 | Wan 2.x, 2.1, 2.2, 2.2 5B, 2.5 | Wan | Wan Video 14B t2v, Wan Video 2.2 TI2V-5B, `wan` |
 | Hunyuan Video; Hunyuan DiT; Hunyuan Image | HunyuanVideo; HunyuanDiT; HunyuanImage | `hyvid`, `hunyuan`; Hunyuan 1; HunyuanImage 2.1, 3.0 |
 | Krea 2 | Krea2 | Krea 2 Raw, Krea 2 Turbo, `krea2` |
