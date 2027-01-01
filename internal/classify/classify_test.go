@@ -29,6 +29,14 @@ func TestClassify(t *testing.T) {
 	h3 := func(t *testing.T) *Header { // Comfy-Org/MiniMax-H3-Image
 		return st(t, nil, names("blocks.0.attn.qkv_proj.weight", "condition_proj.weight", "token_refiner.blocks.0.attn.qkv_proj.weight")...)
 	}
+	magi2 := func(t *testing.T) *Header { // Alissonerdx/MAGI-2-ComfyUI, and its LoRAs below
+		return st(t, nil, names("block.layers.0.attention.linear_qkv.weight_codebook", "block.layers.0.mlp.down_proj.weight_codebook",
+			"pre_adapter.video_embedder.weight")...)
+	}
+	magi2Shard := func(t *testing.T) *Header { return st(t, nil, names("block.layers.2.mlp.moe_mlp.router.weight")...) }
+	magi2LoRA := func(t *testing.T) *Header {
+		return st(t, nil, names("block.layers.2.mlp.shared_down_proj.lora_A", "block.layers.2.mlp.shared_down_proj.lora_B")...)
+	}
 	qwen3VL := func(t *testing.T) *Header {
 		return st(t, nil, names("model.language_model.layers.0.self_attn.q_proj.weight", "model.visual.blocks.0.attn.qkv.weight")...)
 	}
@@ -68,6 +76,9 @@ func TestClassify(t *testing.T) {
 		{"a Krea 2 LoRA", krea2LoRA, Input{Name: "krea2_neondrip.safetensors"}, layout.LoRA, FromHeader, false, "LoRA weights"},
 		{"MOSS-Image alone", moss, Input{Name: "moss_image_sft_bf16.safetensors"}, layout.DiffusionModel, FromHeader, false, "only a denoiser"},
 		{"MiniMax H3 Image alone", h3, Input{Name: "minimax_h3_image_pruned_int8_convrot.safetensors"}, layout.DiffusionModel, FromHeader, false, "only a denoiser"},
+		{"MAGI-2 alone", magi2, Input{Name: "magi2_qtip_15_mix.safetensors"}, layout.DiffusionModel, FromHeader, false, "only a denoiser"},
+		{"a later part of MAGI-2", magi2Shard, Input{Name: "model-00004-of-00041.safetensors"}, layout.DiffusionModel, FromHeader, false, "only a denoiser"},
+		{"a MAGI-2 LoRA", magi2LoRA, Input{Name: "magi2_dmd2_v4_g0120.safetensors"}, layout.LoRA, FromHeader, false, "LoRA weights"},
 		{"Krea 2's text encoder, a vision-language model", qwen3VL, Input{Folder: "text_encoders"}, layout.TextEncoder, FromFolder, false, "text_encoders folder"},
 		{"Stability Matrix's folder for diffusion models", none, Input{Folder: "DiffusionModels/Krea2"}, layout.DiffusionModel, FromFolder, false, "DiffusionModels folder"},
 	}
@@ -115,6 +126,7 @@ func TestClassifyBase(t *testing.T) {
 	moss := st(t, nil, names("final_linear_video.weight", "layers.0.proj.ffn_up_gate.weight")...) // Comfy-Org/MOSS-Image
 	mossLoRA := st(t, nil, names("layers.0.proj.ffn_up_gate.lora_A.weight")...)
 	h3LoRA := st(t, map[string]string{"ss_base_model_version": "minimax_h3_image"}, names("diffusion_model.blocks.0.attn.qkv_proj.lora_A.weight")...)
+	magi2 := st(t, nil, names("block.layers.0.attention.sinks", "pre_adapter.video_embedder.weight")...)
 	cases := []struct {
 		name     string
 		in       Input
@@ -140,6 +152,7 @@ func TestClassifyBase(t *testing.T) {
 		{"MOSS-Image by its tensors", Input{Header: moss}, "MOSS-Image", FromHeader},
 		{"a MOSS-Image LoRA by its tensors", Input{Header: mossLoRA}, "MOSS-Image", FromHeader},
 		{"a MiniMax H3 Image LoRA", Input{Header: h3LoRA}, "MiniMax H3 Image", FromHeader},
+		{"MAGI-2 by its tensors", Input{Header: magi2}, "MAGI-2", FromHeader},
 		{"MOSS-Image's GGUF", Input{Header: mossGGUF}, "MOSS-Image", FromHeader},
 		{"MOSS-Image by its repository", Input{ServiceBase: "OpenMOSS-Team/MOSS-Image-Base"}, "MOSS-Image", FromService},
 		{"a Krea 2 folder in Stability Matrix's", Input{Folder: "DiffusionModels/Krea2"}, "Krea 2", FromFolder},
@@ -180,6 +193,8 @@ func TestFoldBase(t *testing.T) {
 		"Flux.4":           {"Flux.4"},
 		"MiniMax H3":       {"MiniMax H3", "MiniMaxAI/MiniMax-H3"},
 		"MiniMax H3 Image": {"MiniMax H3 Image", "minimax_h3_image", "MiniMaxAI/MiniMax-H3-Image"},
+		"MAGI-2":           {"MAGI-2", "magi2", "sand-ai/MAGI-2", "sand-ai/MAGI-2-Preview"},
+		"MAGI-2.5":         {"MAGI-2.5"},
 		"Krea 2":           {"Krea 2", "krea2", "krea/Krea-2-Raw", "Krea-2-Turbo", "Krea 2 Turbo"},
 		"MOSS-Image":       {"MOSS-Image", "moss_image", "OpenMOSS-Team/MOSS-Image-SFT", "MOSS Image Base"},
 		"Z-Image":          {"Z-Image", "Z-Image Turbo", "Tongyi-MAI/Z-Image-Turbo", "z_image"},
