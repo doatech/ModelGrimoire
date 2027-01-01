@@ -1,10 +1,11 @@
 # Model Grimoire
 
-A model manager for ComfyUI and Forge. It downloads checkpoints and LoRAs into the folder they
-belong in, and shows you the ones you already have. It knows Krea 2, MOSS-Image,
-MiniMax H3 and the models before them. Free, for Windows and Linux.
+A model manager for ComfyUI and Forge. It downloads image and video checkpoints and LoRAs into the
+folder they belong in, and shows you the ones you already have. It knows image models like Krea 2
+and MOSS-Image, video models like MiniMax H3, LTX-2.5 and Wan 2.2, and the ones before them. Free,
+for Windows and Linux.
 
-![The library: photorealistic and anime models and LoRAs as pictures, with a pasted Hugging Face link ready to download into loras / Krea2](docs/img/app.webp)
+![The library: image and video models and LoRAs as pictures, with a pasted Hugging Face link ready to download into loras / MiniMax-H3](docs/img/app.webp)
 
 The sample pictures are by the models' creators: [picture credits](docs/picture-credits.md).
 
@@ -20,7 +21,7 @@ The sample pictures are by the models' creators: [picture credits](docs/picture-
 - **Private.** It runs on your PC and sends no usage data.
 
 <p>
-  <img src="docs/img/download.webp" height="400" alt="MiniMax H3 Image, 19.5 GB, downloading at 119 MB/s, 40% done">
+  <img src="docs/img/download.webp" height="400" alt="MiniMax H3, 19.5 GB, downloading at 137 MB/s, 40% done">
   <img src="docs/img/tidy.webp" height="400" alt="A plan that links two duplicates and frees 5.16 GB, waiting to be applied">
 </p>
 
