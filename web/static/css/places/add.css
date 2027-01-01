@@ -746,8 +746,8 @@
 
   /* Before a file or a folder: what the tab does and its button, one 44
      line 6 inside the well, as the Link tab's field is, its words where
-     the field's start: the three tabs' empty wells are one height, so the
-     box's head stays put as its tab changes. */
+     the field's start and at its size: the three tabs' empty wells are one
+     height, so the box's head stays put as its tab changes. */
   .add-wf-start, .add-folder-pane.is-start {
     display: flex;
     flex-direction: row;
@@ -782,6 +782,7 @@
   .add-wf-start .add-hint, .add-folder-pane .add-hint {
     flex: 1 1 auto;
     padding: 0;
+    font: var(--type-reading);
   }
 
   .add-wf-refused {
