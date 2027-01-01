@@ -2,8 +2,8 @@
 
 A model manager for ComfyUI and Forge. It downloads image and video checkpoints and LoRAs into the
 folder they belong in, and shows you the ones you already have. It knows image models like Krea 2
-and MOSS-Image, video models like MiniMax H3, LTX-2.5 and Wan 2.2, and the ones before them. Free,
-for Windows and Linux.
+and MOSS-Image, video models like MiniMax H3, MAGI-2, LTX-2.5 and Wan 2.2, and the ones before
+them. Free, for Windows and Linux.
 
 ![The library: image and video models and LoRAs as pictures, with a pasted Hugging Face link ready to download into loras / MiniMax-H3](docs/img/app.webp)
 
