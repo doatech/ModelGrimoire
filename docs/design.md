@@ -476,10 +476,10 @@ and Close never move as the tab changes or a row is left out. Its head is 48 tal
 pill tabs, **Link** (Links, with a count, when there are several), **Search**, **Workflow**,
 **Folder on this PC**, then Close. Under it the well on `--add-well` at `--radius-add-well` (15). Before
 anything is in it, each tab's well is one 44 line 6 in, its words where the Link tab's field
-starts, so the box is one height on all three. The box grows with its rows up to the panel's
-height less 32; past that the rows scroll and the foot stays at the well's foot, and the frame's
-messages sit beside the box rather than above it. The page under it stays usable; Esc or Close
-puts it away, keeping what was in it until the page closes.
+starts and at its size, `--type-reading`, so the box is one height on all three. The box grows
+with its rows up to the panel's height less 32; past that the rows scroll and the foot stays at
+the well's foot, and the frame's messages sit beside the box rather than above it. The page under
+it stays usable; Esc or Close puts it away, keeping what was in it until the page closes.
 
 - **Link** (Add): the field takes a link at `--type-reading` (bare, as Search's is: the box is
   what has focus), its placeholder saying what it takes ("Paste links from Civitai, Hugging Face
