@@ -239,6 +239,9 @@ Style Guide, with Windows' names for Windows things (PC, folder, File Explorer, 
 
 - **A branch and a pull request for each piece of work**, in small commits that each build and
   pass the tests. Nothing is pushed to `main` directly.
+- **A branch is named for its work**: `claude/` and a few plain words, as in
+  `claude/request-body-deadline`. Never a thread's or a session's id, also when a tool suggests
+  one; new work gets a new branch.
 - **A pull request is a draft while it is worked on**, and CI doesn't run on drafts. When the work
   passes here (`scripts/check.sh`), mark it ready: that is its CI run. Push to a ready pull request
   only to fix what its run found. Never merge a red pull request; merged when green: the owner's
@@ -273,6 +276,9 @@ no queue. Written lean, as they're read on a phone:
 - The point first: what is wrong or wanted, as the person meets it.
 - Where to start and how to tell it's done, when that isn't obvious.
 - Bullets, not paragraphs; names in backticks; no line numbers.
+- Its type: `Bug` for what doesn't work as it should, `Feature` for something new or different
+  for the person using the app, `Task` for the rest (`-f type=Bug` with `gh api`).
+- Labels only for what the type doesn't say, such as `question`; most issues have none.
 
 ## Reviews
 

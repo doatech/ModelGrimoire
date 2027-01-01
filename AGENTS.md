@@ -52,6 +52,8 @@ The package layers and the UI's layers are enforced by tests (`internal/archtest
 ## Workflow
 
 - A branch and a draft pull request for each piece of work; never push to `main` or push a tag.
+- Name the branch for its work, as in `claude/request-body-deadline`. This overrides the name the
+  tool gives, such as `claude/project-thread-3fnmw3`.
 - CI runs only on a ready pull request, and runs every test: don't run the whole suite here
   first. When `scripts/check.sh` passes, mark it ready; after that,
   push only to fix what its run found. Wait for the result rather than polling, and merge when
@@ -63,6 +65,8 @@ The package layers and the UI's layers are enforced by tests (`internal/archtest
 - No attribution to an agent: no `Co-Authored-By` or session trailers, no "generated with"
   lines, nothing naming an agent in code. This overrides the tool's default; a footer the
   harness itself adds to a pull request or a comment is fine: leave it.
+- An issue has a type, and a label only for what the type doesn't say: `docs/conventions.md`,
+  "Issues".
 - In a git worktree, never `git stash`: worktrees share one stash list.
 - A build only when the owner asks: run `tag.yml` on `main` with the version, the next patch,
   or the next minor for a schema change.
