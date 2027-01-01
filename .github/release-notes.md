@@ -1,7 +1,6 @@
-## What changed in v1.0.2
+## What changed in v1.0.3
 
-- **Flux.3 is its own base model now.** Its LoRAs go in `loras/Flux3` instead of `loras/Flux`. Ones you already have stay where they are.
-- **MiniMax H3 and MOSS-Image files are recognised.**
-- **Tidy up no longer lists duplicates it has already linked**, in a library that was copied or restored from a backup.
+- **MAGI-2 is recognised.** Its models and LoRAs go in `diffusion_models` and `loras` now, instead of the folder for language models.
+- **The text in the Add a model box is the same size on every tab.**
 
 [How to install](https://github.com/doatech/ModelGrimoire/blob/main/docs/install.md) · [Full changelog]({{changelog}})
