@@ -1,10 +1,13 @@
 // The air behind the page: soft mist, and a turning globe with glyphs on it, so large that only a
 // sweep of its edge is ever in view. Glyphs glow near the pointer. The mist is drawn small, since it is soft, then
 // enlarged, coloured and dithered. Without WebGL 2 the page keeps the still picture in site.css;
-// for reduced motion one frame is drawn and holds.
+// for reduced motion, or where no graphics card draws it, one frame is drawn and holds.
 const sky = document.querySelector('.sky');
 const canvas = document.createElement('canvas');
 const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
+// Chrome draws WebGL on the processor where there is no graphics card, and says so in the name.
+const named = gl?.getExtension('WEBGL_debug_renderer_info');
+const card = !/swiftshader|llvmpipe|software|basic render/i.test(gl?.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 const SCREEN = `#version 300 es
@@ -122,15 +125,19 @@ const GLYPHS = [
 ];
 const MOTE = GLYPHS.length - 1;
 
+// Setting up is done in short steps, so that the page answers in between.
+const pause = () => new Promise(done => setTimeout(done));
+
 // The glyphs' lines in red and their glow in green, sixteen cells of 256.
-function drawInk() {
+async function drawInk() {
   const ink = Object.assign(document.createElement('canvas'), { width: 1024, height: 1024 }), c = ink.getContext('2d');
   c.fillStyle = '#000'; c.fillRect(0, 0, 1024, 1024);
   Object.assign(c, { strokeStyle: '#f00', shadowColor: '#0f0', shadowBlur: 44, lineWidth: 1.5, lineCap: 'round', lineJoin: 'round', globalCompositeOperation: 'lighter' });
-  GLYPHS.forEach((d, i) => {
+  for (const [i, d] of GLYPHS.entries()) {
     c.setTransform(5, 0, 0, 5, (i % 4) * 256 + 128, (i >> 2) * 256 + 128);
     c.stroke(new Path2D(d));
-  });
+    if (i % 4 === 3) await pause();
+  }
   return ink;
 }
 
@@ -162,15 +169,18 @@ const MARKS = [
 // Rings around it: size, tilt, turn, speed. The first has ticks, like an astrolabe's scale.
 const RINGS = [[1.07, 1.2, .5, .006], [1.14, 1.42, -.42, -.008], [1, 0, 0, 0]];
 
-function start() {
-  const mist = program(SCREEN, MIST), air = program(SCREEN, SKY), glyph = program(GLYPH, GLYPH_LIGHT), line = program(LINE, LINE_LIGHT);
+async function start() {
+  const programs = [];
+  for (const pair of [[SCREEN, MIST], [SCREEN, SKY], [GLYPH, GLYPH_LIGHT], [LINE, LINE_LIGHT]]) { programs.push(program(...pair)); await pause(); }
+  const [mist, air, glyph, line] = programs, drawn = await drawInk();
   const filter = (low, high) => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, low); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, high); };
   const ink = gl.createTexture(), small = gl.createTexture(), frame = gl.createFramebuffer();
   gl.bindTexture(gl.TEXTURE_2D, ink);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, drawInk());
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, drawn);
   gl.generateMipmap(gl.TEXTURE_2D); filter(gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR);
   gl.bindTexture(gl.TEXTURE_2D, small); filter(gl.LINEAR, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  await pause();
   const empty = gl.createVertexArray();
   const buffer = (...sizes) => {
     const vao = gl.createVertexArray(), data = gl.createBuffer(), stride = sizes.reduce((a, b) => a + b);
@@ -189,7 +199,7 @@ function start() {
 
   function fit() {
     w = innerWidth; h = canvas.clientHeight || innerHeight;
-    const scale = min(devicePixelRatio, 2), k = min(.3, 420 / max(w, h));
+    const scale = card ? min(devicePixelRatio, 2) : 1, k = min(.3, 420 / max(w, h));
     canvas.width = round(w * scale); canvas.height = round(h * scale); mw = Math.ceil(w * k); mh = Math.ceil(h * k);
     gl.bindTexture(gl.TEXTURE_2D, small);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, mw, mh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -257,16 +267,19 @@ function start() {
       const cl = cos(lean), sl = sin(lean), cr = cos(roll), sr = sin(roll);
       const tip = ([x, y, z]) => { const y1 = y * cl - z * sl, z1 = y * sl + z * cl; return [x * cr - y1 * sr, x * sr + y1 * cr, z1]; };
       const turned = ([x, y, z]) => tip([x * ca + z * sa, y, z * ca - x * sa]);
+      // Most marks are on the far side: how near each is comes first, without the rest.
+      const zx = -sa * cl, zz = ca * cl;
       for (const g of MARKS) {
-        const mote = g.kind === MOTE, [nx, ny, nz] = g.n, k = hypot(nx, nz) || 1;
+        const mote = g.kind === MOTE, [nx, ny, nz] = g.n;
+        if (nx * zx + ny * sl + nz * zz < 0) continue;
         const [x, y, z] = turned(g.n);
         const px = gx + x * gr, py = gy - y * gr;
-        if (z < 0 || px < -60 || px > w + 60 || py < -60 || py > h + 60) continue;
+        if (px < -60 || px > w + 60 || py < -60 || py > h + 60) continue;
         const pulse = max(0, sin(time * g.pace * .5 + g.phase)) ** 4, lit = wake(g, px, py, 14000);
         const a = shown * (.45 + .55 * z) * (.25 + .75 * room(px, py + top, 46));
         const size = g.size * gr;
         // A glyph lies on the globe's surface, so it narrows towards the edge.
-        const e = mote ? [1, 0] : turned([nz / k, 0, -nx / k]), u = mote ? [0, 1] : turned([-nx * ny / k, k, -nz * ny / k]);
+        const k = hypot(nx, nz) || 1, e = mote ? [1, 0] : turned([nz / k, 0, -nx / k]), u = mote ? [0, 1] : turned([-nx * ny / k, k, -nz * ny / k]);
         out.push(px, py, e[0] * size, -e[1] * size, -u[0] * size, u[1] * size, g.kind, (mote ? .3 + .6 * pulse : .34 + .5 * pulse + .8 * lit) * a, (mote ? .12 + .5 * pulse + .3 * lit : .05 + .45 * pulse + 1.1 * lit) * a, mote ? 0 : .2);
       }
       RINGS.forEach(([size, tilt, turn, speed], i) => {
@@ -294,15 +307,16 @@ function start() {
     sprites(glyph, out);
   }
 
-  // Sixty frames a second at most. A computer too slow for about twenty gets a still frame.
-  let time = 60, last = 0, slow = 0, held = still.matches, asked = 0;
+  // Sixty frames a second at most, thirty on a small screen. A device too slow for that gets a still
+  // frame, which follows the page only when a scroll ends.
+  let time = 60, last = 0, slow = card ? 0 : 20, held = !card || still.matches, asked = 0, settle;
   function tick(now) {
     asked = 0;
     const gap = now - last;
-    if (!held && gap < 15) return ask();
+    if (!held && gap < (w > 860 ? 15 : 30)) return ask();
     last = now;
     if (!held && gap < 1000) slow = gap > 45 ? slow + 1 : max(0, slow - 1);
-    if (slow > 60) held = true;
+    if (slow >= 20) held = true;
     const step = held ? 0 : min(gap / 1000, .05);
     time += step; draw(time, step);
     if (!held) ask();
@@ -312,9 +326,12 @@ function start() {
   requestAnimationFrame(() => sky.classList.add('on'));
 
   addEventListener('resize', () => { fit(); ask(); });
-  addEventListener('scroll', ask, { passive: true });
+  addEventListener('scroll', () => {
+    if (slow < 20) return ask();
+    clearTimeout(settle); settle = setTimeout(ask, 180);
+  }, { passive: true });
   document.fonts.ready.then(() => { fit(); ask(); });
-  still.addEventListener('change', () => { held = still.matches; slow = 0; ask(); });
+  still.addEventListener('change', () => { held = still.matches || slow >= 20; ask(); });
   const follow = e => {
     if (!pointer.on && pointer.stir < .05) { pointer.x = e.clientX; pointer.y = e.clientY; }
     pointer.tx = e.clientX; pointer.ty = e.clientY; pointer.on = true;
@@ -325,4 +342,6 @@ function start() {
   canvas.addEventListener('webglcontextlost', () => { held = true; sky.classList.remove('on'); canvas.remove(); });
 }
 
-if (gl) try { start(); } catch { sky.classList.remove('on'); canvas.remove(); }
+async function begin() { try { await start(); } catch { sky.classList.remove('on'); canvas.remove(); } }
+// After the page itself has loaded.
+if (gl) document.readyState === 'complete' ? begin() : addEventListener('load', () => setTimeout(begin));
