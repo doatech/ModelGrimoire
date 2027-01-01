@@ -1,5 +1,5 @@
-// The air behind the page: soft mist, and a turning globe with glyphs on it that rises behind the
-// app's picture. Glyphs glow near the pointer. The mist is drawn small, since it is soft, then
+// The air behind the page: soft mist, and a turning globe with glyphs on it, so large that only a
+// sweep of its edge is ever in view. Glyphs glow near the pointer. The mist is drawn small, since it is soft, then
 // enlarged, coloured and dithered. Without WebGL 2 the page keeps the still picture in site.css;
 // for reduced motion one frame is drawn and holds.
 const sky = document.querySelector('.sky');
@@ -51,10 +51,10 @@ float dither(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .0
 void main() {
   vec2 uv = gl_FragCoord.xy / size, p = gl_FragCoord.xy / size.y;
   vec3 m = texture(mist, uv).rgb;
-  // The globe lights the mist around it; further down the page a dimmer, even light takes over.
-  float far = length(p - globe.xy) / globe.z;
-  float halo = exp(-max(far - .9, 0.) * 1.7) * globe.w;
-  float light = .22 + .12 * uv.x + .9 * halo + .24 * smoothstep(.5, 1.4, scroll) * (1. - globe.w);
+  // The globe's edge lights the mist, most of all near it.
+  float deep = length(p - globe.xy) - globe.z;
+  float halo = exp(-deep * (deep > 0. ? 1.9 : -.75)) * globe.w;
+  float light = .2 + .1 * uv.x + .95 * halo;
   vec2 d = p - pointer;
   light += stir * .14 * exp(-dot(d, d) * 14.);
   vec3 tint = mix(vec3(.36, .35, .66), vec3(.44, .60, .80), m.b);
@@ -62,12 +62,10 @@ void main() {
   c += vec3(.34, .40, .78) * halo * .11;
   // The foot of the page is dark ground under the glow, where its text is.
   c *= light * mix(1., .16 + .84 * smoothstep(.06, .3, uv.y), foot); c /= 1. + 1.3 * c;
-  // Inside, the globe is darker in the middle and lit towards its upper edge.
-  float in_ = smoothstep(1.02, .97, far), rim = pow(clamp(far, 0., 1.), 7.);
   vec2 n = (p - globe.xy) / globe.z;
-  c *= mix(1., .62 + .4 * rim, in_ * globe.w);
-  c += vec3(.50, .58, 1.) * globe.w * in_ * rim * (.035 + .15 * smoothstep(-.3, 1., n.y * .8 - n.x * .35));
-  c += vec3(.46, .54, 1.) * globe.w * (1. - in_) * exp(-(far - 1.) * 9.) * (.03 + .09 * smoothstep(-.3, 1., n.y * .8 - n.x * .35));
+  float in_ = smoothstep(.002, -.002, deep), lit = smoothstep(-.2, 1., n.y * .75 - n.x * .5) * globe.w;
+  c *= mix(1., .8, in_ * globe.w);
+  c += vec3(.48, .56, 1.) * lit * mix(.13 * exp(-deep * 15.), .05 * exp(deep * 2.6) + .15 * exp(deep * 22.), in_);
   o = vec4(vec3(.0353) + c + (dither(gl_FragCoord.xy) - .5) / 255., 1.);
 }`;
 
@@ -152,16 +150,17 @@ function program(vertex, fragment) {
 const TAU = 2 * Math.PI, { sin, cos, min, max, exp, hypot, round, random } = Math;
 const between = (a, b) => a + random() * (b - a);
 
-// Points spread evenly over a unit globe: every fifth is a glyph, the rest are dust.
-const MARKS = Array.from({ length: 760 }, (_, i) => {
-  const y = 1 - (2 * i + 1) / 760, a = i * 2.39996, k = Math.sqrt(1 - y * y), glyph = i % 5 === 0;
-  return {
-    n: [k * cos(a), y, k * sin(a)], kind: glyph ? Math.floor(random() * MOTE) : MOTE,
-    size: glyph ? .135 : between(.07, .15), phase: between(0, 60), pace: between(.25, .8), lit: 0,
-  };
+// Points spread over a unit globe, evenly but not in rows: first the glyphs, then the dust.
+const spread = (count, make) => Array.from({ length: count }, (_, i) => {
+  const loose = 1.1 / Math.sqrt(count), y = max(-1, min(1, 1 - (2 * i + 1) / count + between(-loose, loose))), k = Math.sqrt(1 - y * y), a = i * 2.39996 + between(-loose, loose) / max(k, .2);
+  return { n: [k * cos(a), y, k * sin(a)], phase: between(0, 60), pace: between(.25, .8), lit: 0, ...make() };
 });
+const MARKS = [
+  ...spread(620, () => ({ kind: Math.floor(random() * MOTE), size: between(.05, .078) })),
+  ...spread(2200, () => ({ kind: MOTE, size: between(.02, .05) })),
+];
 // Rings around it: size, tilt, turn, speed. The first has ticks, like an astrolabe's scale.
-const RINGS = [[1.13, 1.2, .5, .02], [1.24, 1.42, -.42, -.03], [1, 0, 0, 0]];
+const RINGS = [[1.07, 1.2, .5, .006], [1.14, 1.42, -.42, -.008], [1, 0, 0, 0]];
 
 function start() {
   const mist = program(SCREEN, MIST), air = program(SCREEN, SKY), glyph = program(GLYPH, GLYPH_LIGHT), line = program(LINE, LINE_LIGHT);
@@ -209,8 +208,9 @@ function start() {
     // Glyphs fade behind text, which stays easy to read.
     texts = [...document.querySelectorAll('h1, .hero p, .go, h2, footer p')].map(box);
     const [l, t, right] = box(document.querySelector('.app')), wide = right - l;
-    foot = document.documentElement.scrollHeight;
-    globe = w > 860 ? { x: right - wide * .27, y: t - wide * .05, r: wide * .262, light: 1 } : { x: right - wide * .2, y: t - min(wide * .42, 250), r: min(wide * .58, 330), light: .8 };
+    foot = document.documentElement.scrollHeight - h;
+    // It rises on the right, clear of the headline; on a narrow screen its edge passes over the headline.
+    globe = w > 860 ? { x: right + wide * .14, y: t + wide * .53, r: wide * .93, light: 1 } : { x: w * .8, y: 96 + w * 2.2, r: w * 2.2, light: .8 };
   }
 
   const room = (x, y, reach) => {
@@ -223,13 +223,7 @@ function start() {
     const top = scrollY, toward = k => 1 - exp(-step * k);
     pointer.x += (pointer.tx - pointer.x) * toward(5); pointer.y += (pointer.ty - pointer.y) * toward(5);
     pointer.stir += (pointer.on - pointer.stir) * toward(2);
-    // Once the first globe has gone up with the page, the top of a wide one rises behind the foot.
-    let { x: gx, r: gr } = globe, gy = globe.y - top * .8, shown = globe.light * max(0, min(1, (gy + gr * 1.3) / (gr * .8)));
-    let ground = 0;
-    if (!shown) {
-      gr = max(w * .6, 420); gx = w / 2; gy = foot - top + gr - min(230, w * .3);
-      shown = .75 * max(0, min(1, (top * .8 - globe.y - globe.r * 1.3) / 160)); ground = shown / .75;
-    }
+    const gx = globe.x, gr = globe.r, gy = globe.y - top * .3, shown = globe.light, ground = foot > 0 ? max(0, 1 - (foot - top) / 300) : 0;
     const screen = ({ p, at }, sw, sh) => {
       gl.useProgram(p); gl.uniform2f(at.size, sw, sh); gl.uniform2f(at.pointer, pointer.x / h, 1 - pointer.y / h);
       gl.uniform1f(at.time, time); gl.uniform1f(at.scroll, top / h); gl.uniform1f(at.stir, pointer.stir); gl.uniform1f(at.foot, ground);
@@ -259,24 +253,24 @@ function start() {
     }
     if (shown > 0) {
       // The globe turns on a tilted axis and leans a little to the pointer.
-      const spin = time * .035, lean = .38 + pointer.stir * (pointer.y - gy) / h * .16, roll = -.3, ca = cos(spin + pointer.stir * (pointer.x - gx) / w * .2), sa = sin(spin + pointer.stir * (pointer.x - gx) / w * .2);
+      const spin = time * .009, lean = .38 + pointer.stir * (pointer.y / h - .5) * .05, roll = -.3, ca = cos(spin + pointer.stir * (pointer.x / w - .5) * .06), sa = sin(spin + pointer.stir * (pointer.x / w - .5) * .06);
       const cl = cos(lean), sl = sin(lean), cr = cos(roll), sr = sin(roll);
       const tip = ([x, y, z]) => { const y1 = y * cl - z * sl, z1 = y * sl + z * cl; return [x * cr - y1 * sr, x * sr + y1 * cr, z1]; };
       const turned = ([x, y, z]) => tip([x * ca + z * sa, y, z * ca - x * sa]);
       for (const g of MARKS) {
         const mote = g.kind === MOTE, [nx, ny, nz] = g.n, k = hypot(nx, nz) || 1;
-        const [x, y, z] = turned(g.n), near = 1 / (1 - z * .16);
-        const px = gx + x * near * gr * .965, py = gy - y * near * gr * .965;
-        if (py < -60 || py > h + 60) continue;
-        const pulse = max(0, sin(time * g.pace * .5 + g.phase)) ** 4, lit = z > -.1 ? wake(g, px, py, 9000) : 0;
-        const a = shown * (z > 0 ? .5 + .5 * z : .3 + .16 * z) * (.25 + .75 * room(px, py + top, 46));
-        const size = g.size * gr * near;
+        const [x, y, z] = turned(g.n);
+        const px = gx + x * gr, py = gy - y * gr;
+        if (z < 0 || px < -60 || px > w + 60 || py < -60 || py > h + 60) continue;
+        const pulse = max(0, sin(time * g.pace * .5 + g.phase)) ** 4, lit = wake(g, px, py, 14000);
+        const a = shown * (.45 + .55 * z) * (.25 + .75 * room(px, py + top, 46));
+        const size = g.size * gr;
         // A glyph lies on the globe's surface, so it narrows towards the edge.
         const e = mote ? [1, 0] : turned([nz / k, 0, -nx / k]), u = mote ? [0, 1] : turned([-nx * ny / k, k, -nz * ny / k]);
         out.push(px, py, e[0] * size, -e[1] * size, -u[0] * size, u[1] * size, g.kind, (mote ? .3 + .6 * pulse : .34 + .5 * pulse + .8 * lit) * a, (mote ? .12 + .5 * pulse + .3 * lit : .05 + .45 * pulse + 1.1 * lit) * a, mote ? 0 : .2);
       }
       RINGS.forEach(([size, tilt, turn, speed], i) => {
-        const edge = size === 1, N = 180, ct = cos(tilt), st = sin(tilt), cu = cos(turn + time * speed), su = sin(turn + time * speed);
+        const edge = size === 1, N = 240, ct = cos(tilt), st = sin(tilt), cu = cos(turn + time * speed), su = sin(turn + time * speed);
         const at = (a, grow = 1) => {
           const x = cos(a) * size * grow, y = sin(a) * size * grow;
           if (edge) return [gx + x * gr, gy - y * gr, .2];
@@ -290,9 +284,9 @@ function start() {
           const inside = p[2] < 0 && hypot(p[0] - gx, p[1] - gy) < gr;
           const v = shown * (edge ? .1 + .16 * max(0, sin(a + .5)) : (.13 + .75 * exp(-behind * 1.5)) * (p[2] < 0 ? .5 : 1) * (inside ? .5 : 1)) * (.3 + .7 * room(p[0], p[1] + top, 30));
           rings.push(p[0], p[1], q[0], q[1], v);
-          if (!i && j % 2 === 0) { const o = at(a, j % 10 ? 1.018 : 1.04); rings.push(p[0], p[1], o[0], o[1], v * .9); }
+          if (!i) { const o = at(a, j % 5 ? 1.006 : 1.013); rings.push(p[0], p[1], o[0], o[1], v * .9); }
         }
-        if (!edge) { const p = at(head), s = min(gr * .17, 64), a = shown * (p[2] < 0 ? .5 : 1) * room(p[0], p[1] + top, 46); out.push(p[0], p[1], s, 0, 0, s, 2, .9 * a, 1.2 * a, .3); }
+        if (!edge) { const p = at(head), s = 58, a = shown * (p[2] < 0 ? .5 : 1) * room(p[0], p[1] + top, 46); out.push(p[0], p[1], s, 0, 0, s, 2, .9 * a, 1.2 * a, .3); }
       });
     }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindTexture(gl.TEXTURE_2D, ink);
