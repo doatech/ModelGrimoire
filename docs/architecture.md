@@ -984,13 +984,16 @@ How tests are written, and the two tiers, are [conventions.md](conventions.md)'s
 `site/` is the public site for modelgrimoire.app, apart from the app: one short page of plain HTML
 and CSS that points to the repository, with no build step, served as the folder is. Its one script,
 `aether.js`, draws the mist and the globe of glyphs behind the page in WebGL 2. It holds still for
-reduced motion or on a slow computer, and the page is whole without it.
+reduced motion and where no graphics card draws it, and the page is whole without it.
 Cloudflare Workers hosts it, set up by `wrangler.jsonc`: a deploy from `main` serves the folder,
 and `worker.js` redirects modelgrimoire.com and the www names to modelgrimoire.app.
 `.assetsignore` keeps those files out of what is served.
 It has the app's look: its font and the colours of `tokens.css`. Its download links name the
 newest release's files, so a release needs no change to it. `_headers` gives the host its
-Content-Security-Policy: everything comes from the site itself, and nothing counts visitors. The
+Content-Security-Policy and how long a browser keeps the font and the pictures: everything comes
+from the site itself, and nothing counts visitors. A file changed under `fonts/` gets a new name, as
+browsers keep it for a year. `robots.txt`, `sitemap.xml` and the structured data in `index.html` are
+for search engines: a new page goes in the sitemap. The
 screenshots are of a library made for them, and are taken again when the app's look changes. The
 model pictures in them are their creators', not covered by this repository's licence;
 `credits.html` names each one.
